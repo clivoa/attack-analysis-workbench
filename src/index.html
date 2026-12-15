@@ -4,7 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ATT&CK Analysis Workbench</title>
-  <meta name="description" content="Interactive analysis workbench for MITRE ATT&CK: explore relationships between threat groups, software, techniques and campaigns, build threat profiles, and prioritize mitigations." />
+  <meta name="description" content="Interactive analysis workbench for MITRE ATT&CK: explore relationships between threat groups, software, techniques and campaigns, build threat profiles, and prioritize detections and mitigations." />
+  <meta name="theme-color" content="#0b0e14" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="canonical" href="https://clivoa.github.io/attack-analysis-workbench/" />
+
+  <!-- Link previews (Open Graph and X/Twitter): absolute URLs, crawlers do not resolve relative ones. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ATT&CK Analysis Workbench" />
+  <meta property="og:title" content="ATT&CK Analysis Workbench" />
+  <meta property="og:description" content="Turn MITRE ATT&CK into a threat profile, a prioritized detection backlog and a mitigation plan — in your browser. Includes an agentic AI intrusion demo." />
+  <meta property="og:url" content="https://clivoa.github.io/attack-analysis-workbench/" />
+  <meta property="og:image" content="https://clivoa.github.io/attack-analysis-workbench/social-preview.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ATT&CK Analysis Workbench" />
+  <meta name="twitter:description" content="Turn MITRE ATT&CK into a threat profile, a prioritized detection backlog and a mitigation plan — in your browser." />
+  <meta name="twitter:image" content="https://clivoa.github.io/attack-analysis-workbench/social-preview.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
@@ -23,22 +41,23 @@
         <h1>ATT&CK Analysis Workbench</h1>
         <p class="subtitle">MITRE ATT&CK<sup>®</sup> Enterprise <span id="attack-version"></span></p>
       </div>
+      <nav id="menubar" class="menubar" role="menubar" aria-label="Workspace menus" data-i18n-attr="aria-label:menu.aria"></nav>
     </div>
 
     <nav class="tabs" role="tablist">
-      <button class="tab active" data-view="explore" role="tab">Explore</button>
-      <button class="tab" data-view="matrix" role="tab">Matrix</button>
-      <button class="tab" data-view="detect" role="tab">Detection Designer</button>
-      <button class="tab" data-view="defense" role="tab">Defense Planner</button>
+      <button class="tab active" data-view="explore" role="tab" data-i18n="tab.explore">Explore</button>
+      <button class="tab" data-view="matrix" role="tab" data-i18n="tab.matrix">Matrix</button>
+      <button class="tab" data-view="detect" role="tab" data-i18n="tab.detect">Detection Designer</button>
+      <button class="tab" data-view="defense" role="tab" data-i18n="tab.defense">Defense Planner</button>
     </nav>
 
     <div class="controls">
-      <button id="tour-btn" class="btn mini tour-btn" title="Guided walkthroughs by role">✦ Tour</button>
       <div class="search-wrap">
-        <input id="search" type="search" placeholder="Search groups, software, techniques… ( / )" autocomplete="off" spellcheck="false" />
+        <input id="search" type="search" placeholder="Search groups, software, techniques… ( / )" data-i18n-attr="placeholder:search.placeholder" autocomplete="off" spellcheck="false" />
         <ul id="search-results" class="search-results" hidden></ul>
       </div>
-      <button id="theme-toggle" class="icon-btn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme">
+      <button id="lang-toggle" class="icon-btn lang-btn"></button>
+      <button id="theme-toggle" class="icon-btn" title="Toggle light/dark theme" aria-label="Toggle light/dark theme" data-i18n-attr="title:theme.toggle;aria-label:theme.toggle">
         <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
           <circle cx="12" cy="12" r="4.5" />
           <path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M19.1 4.9l-1.8 1.8M6.7 17.3l-1.8 1.8" />
@@ -47,7 +66,7 @@
           <path d="M20.4 14.2A8.6 8.6 0 0 1 9.8 3.6 8.6 8.6 0 1 0 20.4 14.2Z" />
         </svg>
       </button>
-      <a class="icon-btn gh-link" href="https://github.com/clivoa/attack-analysis-workbench" target="_blank" rel="noopener" title="View source on GitHub" aria-label="GitHub repository">
+      <a class="icon-btn gh-link" href="https://github.com/clivoa/attack-analysis-workbench" target="_blank" rel="noopener" title="View source on GitHub" aria-label="GitHub repository" data-i18n-attr="title:github.title;aria-label:github.aria">
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
           <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" />
         </svg>
@@ -56,13 +75,13 @@
   </header>
 
   <div class="profile-bar">
-    <span class="profile-label">Threat profile</span>
+    <span class="profile-label" data-i18n="profile.label">Threat profile</span>
     <div id="profile-chips" class="profile-chips">
-      <span class="profile-empty">empty — add groups, software or campaigns to drive the Matrix heatmap and Defense Planner</span>
+      <span class="profile-empty" data-i18n="profile.empty">empty — add groups, software or campaigns to drive the Matrix heatmap and Defense Planner</span>
     </div>
     <div class="profile-actions">
-      <button id="profile-graph" class="btn subtle mini" title="Add all profile entities to the Explore graph">→ Graph</button>
-      <button id="profile-clear" class="btn subtle mini" title="Remove all entities from the profile">Clear</button>
+      <button id="profile-graph" class="btn subtle mini" title="Add all profile entities to the Explore graph" data-i18n-attr="title:profile.graph.title" data-i18n="profile.graph">→ Graph</button>
+      <button id="profile-clear" class="btn subtle mini" title="Remove all entities from the profile" data-i18n-attr="title:profile.clear.title" data-i18n="common.clear">Clear</button>
     </div>
   </div>
 
@@ -71,19 +90,19 @@
     <section id="view-explore" class="view active">
       <div class="graph-wrap">
         <div class="graph-toolbar">
-          <span class="toolbar-label">On expand, add:</span>
-          <label><input type="checkbox" data-expand="group" checked /> Groups</label>
-          <label><input type="checkbox" data-expand="software" checked /> Software</label>
-          <label><input type="checkbox" data-expand="campaign" checked /> Campaigns</label>
-          <label><input type="checkbox" data-expand="technique" /> Techniques</label>
-          <label><input type="checkbox" data-expand="mitigation" /> Mitigations</label>
+          <span class="toolbar-label" data-i18n="graph.onExpand">On expand, add:</span>
+          <label><input type="checkbox" data-expand="group" checked /> <span data-i18n="graph.expand.groups">Groups</span></label>
+          <label><input type="checkbox" data-expand="software" checked /> <span data-i18n="graph.expand.software">Software</span></label>
+          <label><input type="checkbox" data-expand="campaign" checked /> <span data-i18n="graph.expand.campaigns">Campaigns</span></label>
+          <label><input type="checkbox" data-expand="technique" /> <span data-i18n="graph.expand.techniques">Techniques</span></label>
+          <label><input type="checkbox" data-expand="mitigation" /> <span data-i18n="graph.expand.mitigations">Mitigations</span></label>
           <span class="toolbar-sep"></span>
-          <button id="graph-clear" class="btn subtle mini">Clear graph</button>
+          <button id="graph-clear" class="btn subtle mini" data-i18n="graph.clear">Clear graph</button>
         </div>
         <svg id="graph"></svg>
         <div id="graph-empty" class="graph-empty">
-          <p><b>Relationship explorer.</b> Search for any entity and add it to the graph, then <b>double-click nodes to expand</b> their relationships — who uses what, which campaigns deployed which malware, what mitigates what.</p>
-          <button id="graph-example" class="btn">Load example: APT29 ecosystem</button>
+          <p data-i18n-html="graph.empty"><b>Relationship explorer.</b> Search for any entity and add it to the graph, then <b>double-click nodes to expand</b> their relationships — who uses what, which campaigns deployed which malware, what mitigates what.</p>
+          <button id="graph-example" class="btn" data-i18n="graph.example">Load example: APT29 ecosystem</button>
         </div>
         <div id="tooltip" class="tooltip" hidden></div>
         <div class="legend" id="graph-legend"></div>
@@ -94,10 +113,10 @@
     <section id="view-matrix" class="view">
       <div class="matrix-toolbar">
         <span id="matrix-mode" class="matrix-mode"></span>
-        <label class="check"><input type="checkbox" id="matrix-only-profile" /> Only techniques in profile</label>
-        <label class="check"><input type="checkbox" id="matrix-show-subs" /> Show sub-techniques</label>
-        <label class="check" title="Overlay your imported detection rules: green = covered, dashed red = used by the profile but no rule"><input type="checkbox" id="matrix-rules" /> Rule coverage</label>
-        <button id="export-layer" class="btn mini">Export Navigator layer ⭳</button>
+        <label class="check"><input type="checkbox" id="matrix-only-profile" /> <span data-i18n="matrix.onlyProfile">Only techniques in profile</span></label>
+        <label class="check"><input type="checkbox" id="matrix-show-subs" /> <span data-i18n="matrix.showSubs">Show sub-techniques</span></label>
+        <label class="check" title="Overlay your imported detection rules: green = covered, dashed red = used by the profile but no rule" data-i18n-attr="title:matrix.rules.title"><input type="checkbox" id="matrix-rules" /> <span data-i18n="matrix.rules">Rule coverage</span></label>
+        <button id="export-layer" class="btn mini" data-i18n="matrix.export">Export Navigator layer ↓</button>
       </div>
       <div id="matrix" class="matrix"></div>
     </section>
@@ -105,47 +124,47 @@
     <!-- ============ DETECTION DESIGNER ============ -->
     <section id="view-detect" class="view">
       <div class="detect-toolbar">
-        <input id="dt-search" type="search" placeholder="Filter techniques…" autocomplete="off" spellcheck="false" />
-        <select id="dt-platform"><option value="">All platforms</option></select>
+        <input id="dt-search" type="search" placeholder="Filter techniques…" data-i18n-attr="placeholder:detect.filter" autocomplete="off" spellcheck="false" />
+        <select id="dt-platform"><option value="" data-i18n="detect.allPlatforms">All platforms</option></select>
         <select id="dt-visibility">
-          <option value="">Any visibility</option>
-          <option value="full">Full</option>
-          <option value="partial">Partial</option>
-          <option value="blind">Blind</option>
+          <option value="" data-i18n="detect.anyVisibility">Any visibility</option>
+          <option value="full" data-i18n="vis.full">Full</option>
+          <option value="partial" data-i18n="vis.partial">Partial</option>
+          <option value="blind" data-i18n="vis.blind">Blind</option>
         </select>
         <select id="dt-status">
-          <option value="">Any status</option>
-          <option value="review">To review</option>
-          <option value="planned">Planned</option>
-          <option value="done">Implemented</option>
-          <option value="na">Not applicable</option>
+          <option value="" data-i18n="detect.anyStatus">Any status</option>
+          <option value="review" data-i18n="status.review">To review</option>
+          <option value="planned" data-i18n="status.planned">Planned</option>
+          <option value="done" data-i18n="status.done">Implemented</option>
+          <option value="na" data-i18n="status.naLong">Not applicable</option>
         </select>
-        <select id="dt-rulecov" title="Filter by your imported rule coverage">
-          <option value="">Any rule coverage</option>
-          <option value="covered">Has rules</option>
-          <option value="uncovered">No rules (gap)</option>
-          <option value="actionable">Gap + telemetry ready</option>
+        <select id="dt-rulecov" title="Filter by your imported rule coverage" data-i18n-attr="title:detect.rulecov.title">
+          <option value="" data-i18n="detect.anyRulecov">Any rule coverage</option>
+          <option value="covered" data-i18n="detect.rulecov.covered">Has rules</option>
+          <option value="uncovered" data-i18n="detect.rulecov.uncovered">No rules (gap)</option>
+          <option value="actionable" data-i18n="detect.rulecov.actionable">Gap + telemetry ready</option>
         </select>
         <span class="toolbar-sep"></span>
-        <button id="dt-export-md" class="btn mini">Export plan (Markdown) ⭳</button>
-        <button id="dt-export-json" class="btn mini">Export plan (JSON) ⭳</button>
+        <button id="dt-export-md" class="btn mini" data-i18n="detect.exportMd">Export plan (Markdown) ↓</button>
+        <button id="dt-export-json" class="btn mini" data-i18n="detect.exportJson">Export plan (JSON) ↓</button>
       </div>
       <div class="detect-layout">
         <aside class="telemetry-rail">
           <div class="rail-head">
-            <span class="section-title" style="margin:0">Your telemetry</span>
-            <button id="tel-clear" class="btn subtle mini">Clear</button>
+            <span class="section-title" style="margin:0" data-i18n="tel.title">Your telemetry</span>
+            <button id="tel-clear" class="btn subtle mini" data-i18n="common.clear">Clear</button>
           </div>
-          <p class="def-explain">Tick the log sources your SOC actually ingests. Visibility per technique is computed against this.</p>
+          <p class="def-explain" data-i18n="tel.explain">Tick the log sources your SOC actually ingests. Visibility per technique is computed against this.</p>
           <div id="tel-presets" class="tel-presets"></div>
           <div id="tel-groups"></div>
 
           <div class="rail-head rules-rail-head">
-            <span class="section-title" style="margin:0">Your detection rules</span>
-            <button id="rules-clear" class="btn subtle mini">Clear</button>
+            <span class="section-title" style="margin:0" data-i18n="rules.title">Your detection rules</span>
+            <button id="rules-clear" class="btn subtle mini" data-i18n="common.clear">Clear</button>
           </div>
-          <p class="def-explain">Import the rules you actually have deployed — Sigma YAML, CSV, JSON or a Navigator layer. Techniques are matched via ATT&CK tags (T####.###).</p>
-          <button id="rules-import" class="btn mini rules-import-btn">⭱ Import rules…</button>
+          <p class="def-explain" data-i18n="rules.explain">Import the rules you actually have deployed — Sigma YAML, CSV, JSON or a Navigator layer. Techniques are matched via ATT&CK tags (T####.###).</p>
+          <button id="rules-import" class="btn mini rules-import-btn" data-i18n="rules.import">↑ Import rules…</button>
           <input id="rules-file" type="file" multiple hidden accept=".yml,.yaml,.csv,.json,.txt" />
           <div id="rules-summary" class="rules-summary"></div>
         </aside>
@@ -166,14 +185,14 @@
     <aside id="panel" class="panel">
       <div id="panel-empty" class="panel-empty">
         <div class="panel-empty-icon">◉ ─ ◉</div>
-        <p>Select anything — a group, software, technique, campaign or mitigation — to see its profile and relationships here.</p>
+        <p data-i18n="panel.empty">Select anything — a group, software, technique, campaign or mitigation — to see its profile and relationships here.</p>
       </div>
       <div id="panel-content" hidden></div>
     </aside>
   </main>
 
   <footer class="footer">
-    <p>Data © The MITRE Corporation — <a href="https://attack.mitre.org/resources/legal-and-branding/terms-of-use/" target="_blank" rel="noopener">ATT&CK Terms of Use</a>. This project is not affiliated with or endorsed by MITRE.</p>
+    <p data-i18n-html="footer">Data © The MITRE Corporation — <a href="https://attack.mitre.org/resources/legal-and-branding/terms-of-use/" target="_blank" rel="noopener">ATT&CK Terms of Use</a>. This project is not affiliated with or endorsed by MITRE.</p>
   </footer>
 
   <script type="module" src="./main.js"></script>

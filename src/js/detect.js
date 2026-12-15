@@ -1,6 +1,7 @@
 /* Detection Designer — prioritized detection-engineering worklist. */
 
 import { S, TYPE_META, typeOf, getEnt, esc, profileHeat, switchView, attackUrl } from './app.js'
+import { t } from './i18n.js'
 import { Rules } from './rules.js'
 
 export const Detect = (() => {
@@ -8,7 +9,7 @@ export const Detect = (() => {
   const BACKLOG_KEY = "attack-workbench-backlog";
   const PAGE = 100;
 
-  const STATUS_LABELS = { review: "To review", planned: "Planned", done: "Implemented", na: "N/A" };
+  const STATUS_LABELS = { review: t("status.review"), planned: t("status.planned"), done: t("status.done"), na: t("status.na") };
 
   const PRESETS = {
     Windows: ["wineventlog"],
@@ -64,14 +65,14 @@ export const Detect = (() => {
 
     const rows = [];
     for (const [tid, rec] of heat.exact) {
-      const t = S.data.techniques[tid];
-      if (!t) continue;
+      const tech = S.data.techniques[tid];
+      if (!tech) continue;
       const gcount = (S.idx.techGroups.get(tid) || []).length;
       const threat = 50 * (rec.count / maxThreat);
       const prevalence = 30 * (Math.log1p(gcount) / Math.log1p(maxGroups));
       const exposure = hasMitigation(tid) ? 0 : 20;
       rows.push({
-        tid, t,
+        tid, t: tech,
         who: rec.who, whoCount: rec.count,
         gcount,
         threat, prevalence, exposure,
@@ -120,16 +121,17 @@ export const Detect = (() => {
     renderSummary(scope, rows);
 
     document.getElementById("dt-scoring-note").innerHTML =
-      `Score = <b>threat</b> (usage by ${scope.isFallback ? "any group — build a threat profile to focus this" : "your threat profile"}, 0–50)
-       + <b>prevalence</b> (how many of all ${Object.keys(S.data.groups).length} groups use it, 0–30)
-       + <b>exposure</b> (+20 when ATT&CK maps no mitigation — detection is the only control).`;
+      t("detect.scoring", {
+        who: scope.isFallback ? t("detect.scoringAny") : t("detect.scoringProfile"),
+        n: Object.keys(S.data.groups).length,
+      });
 
     const list = document.getElementById("dt-worklist");
     list.innerHTML = rows.slice(0, limit).map((r, i) => rowHtml(r, i)).join("");
 
     const moreWrap = document.getElementById("dt-more-wrap");
     moreWrap.innerHTML = rows.length > limit
-      ? `<button id="dt-more" class="btn subtle">Show ${Math.min(PAGE, rows.length - limit)} more (${rows.length - limit} remaining)</button>`
+      ? `<button id="dt-more" class="btn subtle">${t("detect.showMore", { n: Math.min(PAGE, rows.length - limit), left: rows.length - limit })}</button>`
       : "";
     const moreBtn = document.getElementById("dt-more");
     if (moreBtn) moreBtn.addEventListener("click", () => { limit += PAGE; render(); });
@@ -164,38 +166,38 @@ export const Detect = (() => {
     document.getElementById("dt-summary").innerHTML = `
       <div class="sum-card">
         <div class="sum-num">${scope.rows.length}</div>
-        <div class="sum-lbl">techniques in scope${scope.isFallback ? " (all groups)" : ""}</div>
+        <div class="sum-lbl">${t("detect.sumScope")}${scope.isFallback ? ` ${t("detect.sumAllGroups")}` : ""}</div>
       </div>
       <div class="sum-card ${covPct === null ? "" : covPct < 40 ? "bad" : covPct < 70 ? "mid" : "good"}">
         <div class="sum-num">${covPct === null ? "—" : covPct + "%"}</div>
-        <div class="sum-lbl">${covPct === null ? "telemetry not configured" : `visibility (${vis.full} full · ${vis.partial} partial · ${vis.blind} blind)`}</div>
+        <div class="sum-lbl">${covPct === null ? t("detect.sumNoTel") : t("detect.sumVis", { full: vis.full, partial: vis.partial, blind: vis.blind })}</div>
       </div>
       <div class="sum-card warn">
         <div class="sum-num">${noMit}</div>
-        <div class="sum-lbl">no mitigation mapped — detection-only</div>
+        <div class="sum-lbl">${t("detect.sumNoMit")}</div>
       </div>
       ${hasRules ? `
       <div class="sum-card ${rulePct < 40 ? "bad" : rulePct < 70 ? "mid" : "good"}">
         <div class="sum-num">${rulePct}%</div>
-        <div class="sum-lbl">rule coverage (${ruled} of ${scope.rows.length} techniques have a rule)</div>
+        <div class="sum-lbl">${t("detect.sumRules", { ruled, n: scope.rows.length })}</div>
       </div>
-      <div class="sum-card ${actionable ? "warn" : ""}" title="No rule yet, but your telemetry already supports detection — the cheapest gaps to close">
+      <div class="sum-card ${actionable ? "warn" : ""}" title="${t("detect.sumActionableTitle")}">
         <div class="sum-num">${actionable}</div>
-        <div class="sum-lbl">gaps ready to close — telemetry ok, no rule</div>
+        <div class="sum-lbl">${t("detect.sumActionable")}</div>
       </div>` : ""}
       <div class="sum-card">
         <div class="sum-num">${done}<span class="sum-sub">/${done + planned}</span></div>
-        <div class="sum-lbl">backlog implemented / total</div>
+        <div class="sum-lbl">${t("detect.sumBacklog")}</div>
       </div>
-      ${rows.length !== scope.rows.length ? `<div class="sum-note">${rows.length} shown after filters</div>` : ""}`;
+      ${rows.length !== scope.rows.length ? `<div class="sum-note">${t("detect.sumFiltered", { n: rows.length })}</div>` : ""}`;
   }
 
   function rowHtml(r, i) {
     const visMeta = {
-      full: ["Full", "vis-full", "At least one analytic fully served by your telemetry"],
-      partial: ["Partial", "vis-partial", "Some required log sources present, none of the analytics fully served"],
-      blind: ["Blind", "vis-blind", "None of the required log sources are in your telemetry"],
-      unknown: ["?", "vis-unknown", "Configure your telemetry on the left"],
+      full: [t("vis.full"), "vis-full", t("vis.fullTitle")],
+      partial: [t("vis.partial"), "vis-partial", t("vis.partialTitle")],
+      blind: [t("vis.blind"), "vis-blind", t("vis.blindTitle")],
+      unknown: ["?", "vis-unknown", t("vis.unknownTitle")],
     }[r.vis];
     const whoPreview = r.who.slice(0, 3).join(", ");
     const open = expanded.has(r.tid);
@@ -204,26 +206,26 @@ export const Detect = (() => {
       <li class="wl-item ${open ? "open" : ""}" data-tid="${r.tid}">
         <div class="wl-row">
           <span class="wl-rank">${i + 1}</span>
-          <span class="wl-score" title="threat ${r.threat.toFixed(0)} + prevalence ${r.prevalence.toFixed(0)} + exposure ${r.exposure}">
+          <span class="wl-score" title="${t("detect.scoreTitle", { threat: r.threat.toFixed(0), prevalence: r.prevalence.toFixed(0), exposure: r.exposure })}">
             ${Math.round(r.score)}
             <span class="wl-scorebar"><i style="width:${r.score}%"></i></span>
           </span>
           <span class="wl-name">
             <span class="tid">${r.tid}</span>${esc(r.t.name)}
-            ${r.t.sub ? `<span class="wl-sub">sub</span>` : ""}
+            ${r.t.sub ? `<span class="wl-sub">${t("detect.sub")}</span>` : ""}
             <span class="wl-tactic">${(r.t.tactics[0] || "").replace(/-/g, " ")}</span>
           </span>
-          <span class="wl-who" title="${esc(whoPreview)}${r.whoCount > 3 ? "…" : ""}">${r.whoCount}× actors</span>
-          ${r.exposure ? `<span class="wl-flag" title="No mitigation mapped in ATT&CK — detection is the only control">⚠ no mitigation</span>` : `<span class="wl-flag ok">mitigable</span>`}
+          <span class="wl-who" title="${esc(whoPreview)}${r.whoCount > 3 ? "…" : ""}">${t("detect.actors", { n: r.whoCount })}</span>
+          ${r.exposure ? `<span class="wl-flag" title="${t("detect.noMitTitle")}">${t("detect.noMit")}</span>` : `<span class="wl-flag ok">${t("detect.mitigable")}</span>`}
           <span class="wl-vis ${visMeta[1]}" title="${visMeta[2]}">${visMeta[0]}</span>
           ${Rules.activeCount() ? (r.covered
-            ? `<span class="wl-cov" title="Covered by your imported rules">✓ rule</span>`
-            : `<span class="wl-cov gap" title="No imported rule maps to this technique${["full", "partial"].includes(r.vis) ? " — telemetry is already available" : ""}">no rule</span>`) : ""}
+            ? `<span class="wl-cov" title="${t("detect.ruleTitle")}">${t("detect.rule")}</span>`
+            : `<span class="wl-cov gap" title="${["full", "partial"].includes(r.vis) ? t("detect.noRuleReadyTitle") : t("detect.noRuleTitle")}">${t("detect.noRule")}</span>`) : ""}
           <select class="wl-status" data-tid="${r.tid}">
             ${Object.entries(STATUS_LABELS).map(([v, l]) =>
               `<option value="${v}" ${r.status === v ? "selected" : ""}>${l}</option>`).join("")}
           </select>
-          <button class="wl-toggle" title="Detection card">${open ? "▴" : "▾"}</button>
+          <button class="wl-toggle" title="${t("detect.card")}">${open ? "▴" : "▾"}</button>
         </div>
         ${open ? cardHtml(r) : ""}
       </li>`;
@@ -248,32 +250,32 @@ export const Detect = (() => {
     return `
       <div class="dcard">
         <div class="dcard-col">
-          <div class="dcard-h">Why detect this</div>
+          <div class="dcard-h">${t("card.why")}</div>
           <p class="dcard-p">${esc(r.t.desc || "")}</p>
           <p class="dcard-p">
-            ${S.profile.size ? `<b>${r.whoCount}</b> profile ${r.whoCount === 1 ? "entity uses" : "entities use"} it${profileWho ? ` (${esc(profileWho)})` : ""}. ` : ""}
-            Used by <b>${r.gcount}</b> of ${Object.keys(S.data.groups).length} tracked groups.
-            ${r.exposure ? `<b class="warn-text">No mitigation is mapped — detection is your only control here.</b>` : ""}
+            ${S.profile.size ? `${t("card.profileUse", { n: r.whoCount })}${profileWho ? ` (${esc(profileWho)})` : ""}. ` : ""}
+            ${t("card.usedBy", { n: r.gcount, total: Object.keys(S.data.groups).length })}
+            ${r.exposure ? `<b class="warn-text">${t("card.onlyControl")}</b>` : ""}
           </p>
           ${groups.length ? `<div class="chips">${groups.map((g) =>
             `<span class="chip clickable" data-nav="${g}"><span class="tid">${g}</span>${esc(S.data.groups[g].name)}</span>`).join("")}</div>` : ""}
-          ${campaigns.length ? `<div class="dcard-h" style="margin-top:10px">Seen in campaigns</div><div class="chips">${campaigns.map((c) =>
+          ${campaigns.length ? `<div class="dcard-h" style="margin-top:10px">${t("panel.seenIn")}</div><div class="chips">${campaigns.map((c) =>
             `<span class="chip clickable" data-nav="${c}"><span class="tid">${c}</span>${esc(S.data.campaigns[c].name)}</span>`).join("")}</div>` : ""}
         </div>
 
         <div class="dcard-col">
-          <div class="dcard-h">What to collect</div>
+          <div class="dcard-h">${t("card.collect")}</div>
           ${neededSources.size ? `<ul class="ls-list">${[...neededSources.entries()].map(([name, info]) => `
             <li class="${info.have ? "have" : "miss"}">
               <span class="ls-mark">${info.have ? "✓" : "✗"}</span>
               <span class="ls-name">${esc(name)}</span>
               <span class="ls-ch">${esc([...info.channels].slice(0, 3).join(" · "))}</span>
             </li>`).join("")}</ul>`
-          : `<p class="dcard-p">No log source mapping available for this technique.</p>`}
+          : `<p class="dcard-p">${t("card.noLogs")}</p>`}
         </div>
 
         <div class="dcard-col wide">
-          <div class="dcard-h">Detection use-cases ${det ? `<span class="count">${det.detName ? esc(det.det) : ""} · ${analytics.length} analytics</span>` : ""}</div>
+          <div class="dcard-h">${t("card.useCases")} ${det ? `<span class="count">${det.detName ? esc(det.det) : ""} · ${t("panel.analytics", { n: analytics.length })}</span>` : ""}</div>
           ${analytics.length ? analytics.map((an) => {
             const anCov = an.logs.length && an.logs.every(([ls]) => telemetry.has(S.data.logsources[ls]));
             return `
@@ -281,20 +283,20 @@ export const Detect = (() => {
               <div class="an-head">
                 <span class="tid">${an.id}</span>
                 <span class="an-plat">${an.platforms.join(", ")}</span>
-                ${anCov ? `<span class="an-ok">✓ telemetry ready</span>` : ""}
+                ${anCov ? `<span class="an-ok">${t("card.telReady")}</span>` : ""}
               </div>
               <div class="an-desc">${esc(an.desc)}</div>
               ${an.logs.length ? `<div class="an-logs">${an.logs.map(([ls, ch]) =>
                 `<span class="an-log ${telemetry.has(S.data.logsources[ls]) ? "have" : ""}">${esc(S.data.logsources[ls])}${ch ? ` <i>${esc(ch)}</i>` : ""}</span>`).join("")}</div>` : ""}
-              ${an.tuning.length ? `<div class="an-tuning">Tuning knobs: ${an.tuning.map((f) => `<code>${esc(f)}</code>`).join(", ")}</div>` : ""}
+              ${an.tuning.length ? `<div class="an-tuning">${t("card.tuning")} ${an.tuning.map((f) => `<code>${esc(f)}</code>`).join(", ")}</div>` : ""}
             </div>`;
-          }).join("") : `<p class="dcard-p">No analytics defined.</p>`}
+          }).join("") : `<p class="dcard-p">${t("card.noAnalytics")}</p>`}
           ${coverageHtml(r)}
           ${sigmaHtml(r)}
           <div class="dcard-actions">
-            <button class="btn mini dcard-copy" data-tid="${r.tid}">Copy card (Markdown)</button>
+            <button class="btn mini dcard-copy" data-tid="${r.tid}">${t("card.copy")}</button>
             <a class="btn mini" href="${attackUrl(r.tid)}" target="_blank" rel="noopener">ATT&CK ↗</a>
-            <button class="btn mini dcard-panel" data-tid="${r.tid}">Full relationships →</button>
+            <button class="btn mini dcard-panel" data-tid="${r.tid}">${t("card.relationships")}</button>
           </div>
         </div>
       </div>`;
@@ -307,20 +309,20 @@ export const Detect = (() => {
     if (!cov.length) {
       const ready = ["full", "partial"].includes(r.vis);
       return `
-        <div class="dcard-h" style="margin-top:12px">Your coverage</div>
-        <p class="dcard-p cov-gap">✗ No imported rule maps to ${r.tid}.
-        ${ready ? `<b class="warn-text">Your telemetry already supports detection here — this gap is ready to close.</b>` : ""}</p>`;
+        <div class="dcard-h" style="margin-top:12px">${t("card.coverage")}</div>
+        <p class="dcard-p cov-gap">${t("card.noCoverage", { tid: r.tid })}
+        ${ready ? `<b class="warn-text">${t("card.gapReady")}</b>` : ""}</p>`;
     }
     return `
-      <div class="dcard-h" style="margin-top:12px">Your coverage <span class="count">${cov.length} rule${cov.length === 1 ? "" : "s"}</span></div>
+      <div class="dcard-h" style="margin-top:12px">${t("card.coverage")} <span class="count">${t("card.rules", { n: cov.length })}</span></div>
       <ul class="cov-list">${cov.slice(0, 8).map((c) => `
         <li>
           <span class="cov-mark">✓</span>
           <span class="cov-name">${esc(c.n)}</span>
-          ${c.via ? `<span class="cov-via" title="Rule is tagged ${c.via}">via ${c.via}</span>` : ""}
+          ${c.via ? `<span class="cov-via" title="${t("card.viaTitle", { tid: c.via })}">${t("card.via", { tid: c.via })}</span>` : ""}
           <span class="cov-src">${esc(c.src)}</span>
         </li>`).join("")}
-        ${cov.length > 8 ? `<li class="cov-more">…and ${cov.length - 8} more</li>` : ""}
+        ${cov.length > 8 ? `<li class="cov-more">${t("card.andMore", { n: cov.length - 8 })}</li>` : ""}
       </ul>`;
   }
 
@@ -330,8 +332,8 @@ export const Detect = (() => {
     if (!sug || !sug.entries.length) return "";
     const LEVELS = { critical: "crit", high: "high", medium: "med", low: "low" };
     return `
-      <div class="dcard-h" style="margin-top:12px">Suggested public rules
-        <span class="count">SigmaHQ · ${sug.total} available${sug.via ? ` for parent ${sug.via}` : ""}</span>
+      <div class="dcard-h" style="margin-top:12px">${t("card.sigma")}
+        <span class="count">SigmaHQ · ${t("card.sigmaCount", { n: sug.total })}${sug.via ? ` ${t("card.sigmaParent", { tid: sug.via })}` : ""}</span>
       </div>
       <ul class="sigma-list">${sug.entries.map(([path, title, level, status]) => `
         <li>
@@ -369,8 +371,8 @@ export const Detect = (() => {
       b.addEventListener("click", async () => {
         const r = buildScope().rows.find((x) => x.tid === b.dataset.tid);
         await navigator.clipboard.writeText(cardMarkdown(r));
-        b.textContent = "Copied ✓";
-        setTimeout(() => { b.textContent = "Copy card (Markdown)"; }, 1600);
+        b.textContent = t("card.copied");
+        setTimeout(() => { b.textContent = t("card.copy"); }, 1600);
       }));
   }
 
@@ -400,7 +402,7 @@ export const Detect = (() => {
           <span class="tel-count ${haveCount ? "on" : ""}">${haveCount}/${names.length}</span>
         </summary>
         <div class="tel-items">
-          <button class="tel-all" data-prefix="${esc(prefix)}">toggle all</button>
+          <button class="tel-all" data-prefix="${esc(prefix)}">${t("tel.toggleAll")}</button>
           ${names.sort().map((n) => `
             <label class="tel-item">
               <input type="checkbox" data-ls="${esc(n)}" ${telemetry.has(n) ? "checked" : ""} />
@@ -472,34 +474,34 @@ export const Detect = (() => {
     const lines = [
       `## ${r.tid} — ${r.t.name}`,
       ``,
-      `- **Priority score:** ${Math.round(r.score)} (threat ${r.threat.toFixed(0)} / prevalence ${r.prevalence.toFixed(0)} / exposure ${r.exposure})`,
-      `- **Tactic:** ${r.t.tactics.join(", ")}`,
-      `- **Status:** ${STATUS_LABELS[r.status]}`,
-      `- **Visibility:** ${r.vis}`,
-      ...(Rules.count() ? [`- **Rule coverage:** ${(() => {
+      `- **${t("md.score")}:** ${Math.round(r.score)} (${t("md.scoreParts", { threat: r.threat.toFixed(0), prevalence: r.prevalence.toFixed(0), exposure: r.exposure })})`,
+      `- **${t("md.tactic")}:** ${r.t.tactics.join(", ")}`,
+      `- **${t("md.status")}:** ${STATUS_LABELS[r.status]}`,
+      `- **${t("md.visibility")}:** ${r.vis === "unknown" ? "?" : t(`vis.${r.vis}`)}`,
+      ...(Rules.count() ? [`- **${t("md.ruleCoverage")}:** ${(() => {
         const cov = Rules.coverageFor(r.tid);
         return cov.length
-          ? cov.slice(0, 8).map((c) => c.n + (c.via ? ` (via ${c.via})` : "")).join("; ") + (cov.length > 8 ? "…" : "")
-          : "NONE — gap";
+          ? cov.slice(0, 8).map((c) => c.n + (c.via ? ` (${t("card.via", { tid: c.via })})` : "")).join("; ") + (cov.length > 8 ? "…" : "")
+          : t("md.noneGap");
       })()}`] : []),
-      `- **Mitigation mapped:** ${r.exposure ? "NO — detection-only" : "yes"}`,
-      `- **Known actors (${r.gcount}):** ${groups.slice(0, 12).join(", ")}${groups.length > 12 ? "…" : ""}`,
+      `- **${t("md.mitigation")}:** ${r.exposure ? t("md.mitNo") : t("md.mitYes")}`,
+      `- **${t("md.actors", { n: r.gcount })}:** ${groups.slice(0, 12).join(", ")}${groups.length > 12 ? "…" : ""}`,
       ``,
       `> ${r.t.desc || ""}`,
       ``,
     ];
     if (analytics.length) {
-      lines.push(`### Detection use-cases (${det.det})`, ``);
+      lines.push(`### ${t("card.useCases")} (${det.det})`, ``);
       for (const an of analytics) {
         lines.push(`**${an.id}** _(${an.platforms.join(", ")})_ — ${an.desc}`);
         for (const [ls, ch] of an.logs) {
-          lines.push(`  - \`${S.data.logsources[ls]}\`${ch ? ` — ${ch}` : ""}${telemetry.has(S.data.logsources[ls]) ? " ✓" : " ✗ missing"}`);
+          lines.push(`  - \`${S.data.logsources[ls]}\`${ch ? ` — ${ch}` : ""}${telemetry.has(S.data.logsources[ls]) ? " ✓" : ` ✗ ${t("md.missing")}`}`);
         }
-        if (an.tuning.length) lines.push(`  - Tuning: ${an.tuning.map((f) => `\`${f}\``).join(", ")}`);
+        if (an.tuning.length) lines.push(`  - ${t("md.tuning")}: ${an.tuning.map((f) => `\`${f}\``).join(", ")}`);
         lines.push(``);
       }
     }
-    lines.push(`[ATT&CK reference](${attackUrl(r.tid)})`, ``);
+    lines.push(`[${t("md.reference")}](${attackUrl(r.tid)})`, ``);
     return lines.join("\n");
   }
 
@@ -507,16 +509,16 @@ export const Detect = (() => {
     const rows = planRows();
     const profileNames = S.profile.size
       ? [...S.profile].map((id) => getEnt(id).name).join(", ")
-      : "none (global scope: all ATT&CK groups)";
+      : t("md.profileNone");
     const head = [
-      `# Detection Plan`,
+      `# ${t("md.title")}`,
       ``,
-      `Generated by ATT&CK Analysis Workbench — ATT&CK v${S.data.attackVersion}, ${new Date().toISOString().slice(0, 10)}`,
+      t("md.generated", { v: S.data.attackVersion, date: new Date().toISOString().slice(0, 10) }),
       ``,
-      `- **Threat profile:** ${profileNames}`,
-      `- **Telemetry:** ${telemetry.size ? [...telemetry].sort().join(", ") : "not configured"}`,
-      `- **Rule inventory:** ${Rules.count() ? `${Rules.activeCount()} active rules imported (${rows.filter((r) => r.covered).length} of ${rows.length} techniques covered)` : "not imported"}`,
-      `- **Techniques in plan:** ${rows.length}`,
+      `- **${t("profile.label")}:** ${profileNames}`,
+      `- **${t("md.telemetry")}:** ${telemetry.size ? [...telemetry].sort().join(", ") : t("md.notConfigured")}`,
+      `- **${t("md.inventory")}:** ${Rules.count() ? t("md.inventoryValue", { n: Rules.activeCount(), covered: rows.filter((r) => r.covered).length, total: rows.length }) : t("md.notImported")}`,
+      `- **${t("md.inPlan")}:** ${rows.length}`,
       ``,
       `---`,
       ``,
@@ -580,6 +582,15 @@ export const Detect = (() => {
     else S.dirty.detect = true;
   }
 
+  function getBacklog() { return { ...backlog }; }
+
+  function setBacklog(map) {
+    backlog = { ...map };
+    saveBacklog();
+    if (S.view === "detect") render();
+    else S.dirty.detect = true;
+  }
+
   function applyPreset(name) {
     const prefixes = PRESETS[name] || [];
     for (const n of S.data.logsources) {
@@ -604,7 +615,7 @@ export const Detect = (() => {
       for (const an of det.analytics) an.platforms.forEach((p) => plats.add(p));
     }
     document.getElementById("dt-platform").innerHTML =
-      `<option value="">All platforms</option>` +
+      `<option value="">${t("detect.allPlatforms")}</option>` +
       [...plats].sort().map((p) => `<option value="${esc(p)}">${esc(p)}</option>`).join("");
 
     for (const id of ["dt-search", "dt-platform", "dt-visibility", "dt-status", "dt-rulecov"]) {
@@ -620,5 +631,8 @@ export const Detect = (() => {
     });
   }
 
-  return { init, render, focus, getTelemetry, setTelemetry, applyPreset, clearFilter };
+  return {
+    init, render, focus, clearFilter,
+    getTelemetry, setTelemetry, getBacklog, setBacklog, applyPreset,
+  };
 })();

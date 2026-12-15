@@ -1,6 +1,7 @@
 /* Explore view — expandable relationship graph. */
 
 import { S, TYPE_META, typeOf, getEnt, esc } from './app.js'
+import { t } from './i18n.js'
 
 export const Graph = (() => {
   const NODE_R = { group: 10, software: 7, campaign: 9, mitigation: 8, technique: 5.5, tactic: 8 };
@@ -99,8 +100,8 @@ export const Graph = (() => {
       added += Math.min(fresh.length, EXPAND_CAP);
       skipped += Math.max(0, fresh.length - EXPAND_CAP);
     }
-    if (skipped > 0) toast(`Added ${added} nodes — ${skipped} more omitted (open the side panel for full lists)`);
-    else if (added === 0) toast("Nothing new to expand (check the \"On expand\" filters)");
+    if (skipped > 0) toast(t("graph.toastSkipped", { n: added, skipped }));
+    else if (added === 0) toast(t("graph.toastNothing"));
   }
 
   function clear() {
@@ -210,7 +211,7 @@ export const Graph = (() => {
     tipEl().innerHTML = `
       <span class="t-name">${esc(e.name)}</span><span class="t-id">${d.id}</span>
       <div class="t-meta" style="color:${meta.color}">${meta.label}${e.type ? ` · ${e.type}` : ""}</div>
-      <div class="t-meta">double-click to expand · alt-click to remove</div>`;
+      <div class="t-meta">${t("graph.tipHint")}</div>`;
     tipEl().hidden = false;
     moveTip(ev);
   }
@@ -278,7 +279,7 @@ export const Graph = (() => {
         .filter(([k]) => k !== "tactic")
         .map(([, m]) => `<span class="legend-item"><i style="background:${m.color}"></i>${m.label}</span>`)
         .join("") +
-      `<span class="hint">click = details · double-click = expand · alt-click = remove · scroll = zoom</span>`;
+      `<span class="hint">${t("graph.legendHint")}</span>`;
 
     window.addEventListener("resize", onShow);
   }
@@ -288,5 +289,7 @@ export const Graph = (() => {
     svg.attr("viewBox", [0, 0, width, height]);
   }
 
-  return { init, onShow, addEntity, expand, clear };
+  function nodeIds() { return nodes.map((n) => n.id); }
+
+  return { init, onShow, addEntity, expand, clear, nodeIds };
 })();

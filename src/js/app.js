@@ -1,5 +1,7 @@
 /* ATT&CK Analysis Workbench — core state, data loading, search, threat profile. */
 
+import { t, applyStatic } from './i18n.js'
+
 export const S = {
   data: null,
   idx: null,
@@ -10,12 +12,12 @@ export const S = {
 };
 
 export const TYPE_META = {
-  group:      { label: "Group",      color: "#5eead4", letter: "G" },
-  software:   { label: "Software",   color: "#818cf8", letter: "S" },
-  technique:  { label: "Technique",  color: "#fbbf24", letter: "T" },
-  campaign:   { label: "Campaign",   color: "#f472b6", letter: "C" },
-  mitigation: { label: "Mitigation", color: "#4ade80", letter: "M" },
-  tactic:     { label: "Tactic",     color: "#94a3b8", letter: "TA" },
+  group:      { label: t("type.group"),      color: "#5eead4", letter: "G" },
+  software:   { label: t("type.software"),   color: "#818cf8", letter: "S" },
+  technique:  { label: t("type.technique"),  color: "#fbbf24", letter: "T" },
+  campaign:   { label: t("type.campaign"),   color: "#f472b6", letter: "C" },
+  mitigation: { label: t("type.mitigation"), color: "#4ade80", letter: "M" },
+  tactic:     { label: t("type.tactic"),     color: "#94a3b8", letter: "TA" },
 };
 
 export function typeOf(id) {
@@ -174,14 +176,14 @@ export function profileHeat() {
 function renderProfileChips() {
   const wrap = document.getElementById("profile-chips");
   if (!S.profile.size) {
-    wrap.innerHTML = `<span class="profile-empty">empty — add groups, software or campaigns to drive the Matrix heatmap and Defense Planner</span>`;
+    wrap.innerHTML = `<span class="profile-empty">${t("profile.empty")}</span>`;
     return;
   }
   wrap.innerHTML = [...S.profile].map((id) => {
     const e = getEnt(id);
     const meta = TYPE_META[typeOf(id)];
     return `<span class="chip profile-chip" data-id="${id}" style="--c:${meta.color}">
-      <b class="dot"></b>${esc(e.name)}<button class="chip-x" data-remove="${id}" title="Remove">×</button>
+      <b class="dot"></b>${esc(e.name)}<button class="chip-x" data-remove="${id}" title="${t("common.remove")}">×</button>
     </span>`;
   }).join("");
 
@@ -282,6 +284,7 @@ function setupSearch() {
 /* ---------- Init ---------- */
 
 export async function initApp() {
+  applyStatic();
   const res = await fetch(`${import.meta.env.BASE_URL}data/attack-data.json`);
   S.data = await res.json();
   buildIndexes();
@@ -311,11 +314,15 @@ export async function initApp() {
   window.Detect.init();
   window.Defense.init();
   window.Tour.init();
+  window.Workspace.init();
 
   // Deep links: #matrix / #detect / #defense / #explore switch views;
-  // #G0016 / #T1055.001 opens the entity panel (and seeds the graph).
+  // #G0016 / #T1055.001 opens the entity panel (and seeds the graph);
+  // #ws=… is a shared workspace (File/Share menus).
   const hash = decodeURIComponent(location.hash.replace("#", ""));
-  if (["explore", "matrix", "detect", "defense"].includes(hash)) {
+  if (hash.startsWith("ws=")) {
+    window.Workspace.openShared(hash.slice(3));
+  } else if (["explore", "matrix", "detect", "defense"].includes(hash)) {
     switchView(hash);
   } else if (hash.startsWith("tour=")) {
     // e.g. #tour=cti / #tour=engineer / #tour=soc (optionally #tour=engineer:4)

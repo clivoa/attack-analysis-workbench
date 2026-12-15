@@ -8,6 +8,9 @@ import { Defense } from './js/defense.js'
 import { Panel } from './js/panel.js'
 import { Tour } from './js/tour.js'
 import { Rules } from './js/rules.js'
+import { Workspace } from './js/workspace.js'
+import { t } from './js/i18n.js'
+import { registerServiceWorker } from './js/sw-client.js'
 
 // Expose D3 and modules globally for compatibility
 window.d3 = d3
@@ -18,6 +21,7 @@ window.Defense = Defense
 window.Panel = Panel
 window.Tour = Tour
 window.Rules = Rules
+window.Workspace = Workspace
 
 // Theme toggle — the saved theme is applied by an inline script in index.html
 document.getElementById('theme-toggle').addEventListener('click', () => {
@@ -28,5 +32,20 @@ document.getElementById('theme-toggle').addEventListener('click', () => {
   localStorage.setItem('aaw-theme', toLight ? 'light' : 'dark')
 })
 
-// Initialize the app
-initApp()
+// Clickjacking defense. GitHub Pages cannot send frame-ancestors or X-Frame-Options headers, and
+// frame-ancestors is ignored in a <meta> CSP, so the app refuses to run inside a frame instead.
+const framed = (() => { try { return window.self !== window.top } catch { return true } })()
+
+if (framed) {
+  const warn = document.createElement('div')
+  warn.className = 'framed-warning'
+  warn.dataset.testid = 'framed-warning'
+  warn.append(`${t('framed')} `)
+  warn.append(Object.assign(document.createElement('a'), {
+    href: location.href, target: '_blank', rel: 'noopener noreferrer', textContent: t('framed.open'),
+  }))
+  document.body.replaceChildren(warn)
+} else {
+  initApp()
+  registerServiceWorker()
+}
