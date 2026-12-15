@@ -78,9 +78,8 @@ export default defineConfig({
     sourcemap: true,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'd3': ['d3']
-        }
+        // Function form: Rolldown (Vite 8+) no longer accepts the object form.
+        manualChunks: (id) => (/[\\/]node_modules[\\/]d3(-[^\\/]+)?[\\/]/.test(id) ? 'd3' : undefined)
       }
     }
   },
