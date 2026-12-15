@@ -24,5 +24,6 @@ Include what you found, how to reproduce it, the version or commit, and the impa
   6. **Clickjacking.** GitHub Pages cannot send `frame-ancestors` or `X-Frame-Options`, so the app refuses to run inside a frame and offers to open in its own tab.
 - These defenses are covered by end-to-end tests (`e2e/security-shared-link.spec.js`): damaged and oversized links, a deflate bomb, script payloads in every field, a cross-origin request attempt and framing.
 - **Sharing is publishing.** A workspace link carries your threat profile, telemetry, rule names and backlog in the URL; anyone with the link can read them, and links end up in chat logs and browser history. Do not share links containing internal rule names you consider sensitive.
+- **Offline cache.** A service worker caches only this site's own files (GET requests on its origin and path); it never caches or forwards requests to other origins, and it holds no workspace data — that stays in `localStorage`.
 - The site shares its origin, `clivoa.github.io`, with other GitHub Pages sites of the same account.
 - Worth reporting: any way for a link or file to run script, reach another origin, load without consent, or hang or crash the app.

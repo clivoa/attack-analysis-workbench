@@ -147,6 +147,8 @@ body { display: flex; flex-direction: column; }
 
 .gh-link { margin-left: -10px; }
 
+.lang-btn { width: auto; padding: 0 6px; font: 700 11px var(--mono); letter-spacing: 0.5px; }
+
 #theme-toggle .icon-moon { display: none; }
 :root[data-theme="light"] #theme-toggle .icon-moon { display: block; }
 :root[data-theme="light"] #theme-toggle .icon-sun { display: none; }
@@ -220,6 +222,25 @@ body { display: flex; flex-direction: column; }
 
 /* App-wide toast (the graph has its own, scoped to the canvas) */
 .app-toast { position: fixed; bottom: 52px; z-index: 1000; }
+
+/* "New version available" prompt from the service worker */
+.update-banner {
+  position: fixed;
+  right: 20px;
+  bottom: 52px;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  font-size: 12.5px;
+  color: var(--text);
+  background: var(--bg-panel);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--accent);
+  border-radius: 10px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45);
+}
 
 /* Workspace dialogs */
 .ws-modal { max-height: calc(100vh - 60px); overflow-y: auto; }

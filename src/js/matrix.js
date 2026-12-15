@@ -1,6 +1,7 @@
 /* Matrix view — ATT&CK tactics × techniques heatmap driven by the threat profile. */
 
-import { S, esc, profileHeat } from './app.js'
+import { S, esc, getEnt, profileHeat } from './app.js'
+import { t } from './i18n.js'
 import { Rules } from './rules.js'
 
 export const Matrix = (() => {
@@ -21,12 +22,12 @@ export const Matrix = (() => {
     const heat = profileHeat();
 
     document.getElementById("matrix-mode").innerHTML = (heat.isFallback
-      ? `Heatmap: <b>all ${heat.size} groups</b> (build a threat profile to focus it)`
-      : `Heatmap: <b>threat profile</b> (${heat.size} ${heat.size === 1 ? "entity" : "entities"})`)
+      ? t("matrix.modeGlobal", { n: heat.size })
+      : t("matrix.modeProfile", { n: heat.size }))
       + (showRules
         ? rulesOn
-          ? ` · Rules: <b>${Rules.activeCount()} active</b> (<span class="m-key cov">✓ covered</span> / <span class="m-key gap">gap</span>)`
-          : ` · <b>no rules imported</b> — use Detection Designer → Your detection rules`
+          ? t("matrix.rulesOn", { n: Rules.activeCount() })
+          : t("matrix.rulesOff")
         : "");
 
     const max = Math.max(1, ...[...heat.rolled.values()].map((r) => r.count));
@@ -72,19 +73,19 @@ export const Matrix = (() => {
   }
 
   function cellHtml(tid, count, max, rec, isSub, rulesOn) {
-    const t = S.data.techniques[tid];
+    const tech = S.data.techniques[tid];
     const bg = heatColor(count, max);
     const hot = count / max > 0.55;
     const cov = rulesOn ? Rules.covered(tid) : null;
     let title = rec
-      ? `${tid} ${t.name}\nUsed by ${count}: ${rec.who.join(", ")}${count > rec.who.length ? "…" : ""}`
-      : `${tid} ${t.name}`;
-    if (rulesOn) title += cov ? "\n✓ covered by your rules" : count ? "\n✗ no detection rule — gap" : "\n✗ no detection rule";
+      ? `${tid} ${tech.name}\n${t("matrix.usedBy", { n: count })}: ${rec.who.join(", ")}${count > rec.who.length ? "…" : ""}`
+      : `${tid} ${tech.name}`;
+    if (rulesOn) title += "\n" + (cov ? t("matrix.tipCovered") : count ? t("matrix.tipGap") : t("matrix.tipNoRule"));
     return `
       <div class="m-cell${isSub ? " sub" : ""}${bg ? " heat" : ""}${hot ? " hot" : ""}${cov === true ? " cov" : ""}${cov === false && count ? " gap" : ""}"
            data-id="${tid}" title="${esc(title)}"
            ${bg ? `style="background:${bg}"` : ""}>
-        <span class="m-name">${isSub ? "↳ " : ""}${esc(t.name)}</span>
+        <span class="m-name">${isSub ? "↳ " : ""}${esc(tech.name)}</span>
         ${cov === true ? `<span class="m-cov">✓</span>` : ""}
         ${count ? `<span class="m-badge">${count}</span>` : ""}
       </div>`;
@@ -94,7 +95,7 @@ export const Matrix = (() => {
   function exportLayer() {
     const heat = profileHeat();
     const names = S.profile.size
-      ? [...S.profile].map((id) => window.Panel.show(id)).join(", ")
+      ? [...S.profile].map((id) => getEnt(id).name).join(", ")
       : "All ATT&CK groups";
 
     const techniques = [...heat.exact.entries()].map(([tid, rec]) => ({

@@ -1,6 +1,7 @@
 /* Side panel — detail view for any entity type, with cross-navigation. */
 
 import { S, TYPE_META, typeOf, getEnt, esc, attackUrl, profileHas, profileToggle, switchView } from './app.js'
+import { t } from './i18n.js'
 
 export const Panel = (() => {
   const TACTIC_ORDER = [
@@ -26,12 +27,12 @@ export const Panel = (() => {
     el.innerHTML = `
       <div class="panel-type" style="--c:${meta.color}">${meta.label}</div>
       <h2>${esc(e.name)} <span class="badge">${id}</span>${e.type ? ` <span class="badge alt">${e.type}</span>` : ""}</h2>
-      ${e.aliases && e.aliases.length ? `<div class="aliases"><b>Also known as:</b> ${esc(e.aliases.join(", "))}</div>` : ""}
-      ${e.first_seen ? `<div class="aliases"><b>Active:</b> ${e.first_seen}${e.last_seen ? ` → ${e.last_seen}` : ""}</div>` : ""}
+      ${e.aliases && e.aliases.length ? `<div class="aliases"><b>${t("panel.aka")}</b> ${esc(e.aliases.join(", "))}</div>` : ""}
+      ${e.first_seen ? `<div class="aliases"><b>${t("panel.active")}</b> ${e.first_seen}${e.last_seen ? ` → ${e.last_seen}` : ""}</div>` : ""}
       ${e.desc ? `<p class="desc">${esc(e.desc)}</p>` : ""}
       <div class="panel-actions">
         <a class="btn" href="${attackUrl(id)}" target="_blank" rel="noopener">ATT&CK ↗</a>
-        ${type !== "tactic" ? `<button class="btn" id="act-graph">Add to graph</button>` : ""}
+        ${type !== "tactic" ? `<button class="btn" id="act-graph">${t("panel.addGraph")}</button>` : ""}
         ${["group", "software", "campaign"].includes(type)
           ? `<button class="btn profile-btn" id="act-profile"></button>` : ""}
       </div>
@@ -64,7 +65,7 @@ export const Panel = (() => {
     const pBtn = document.querySelector("#act-profile");
     if (!pBtn || !S.selected) return;
     const inProfile = profileHas(S.selected);
-    pBtn.textContent = inProfile ? "✓ In profile — remove" : "＋ Threat profile";
+    pBtn.textContent = inProfile ? t("panel.inProfile") : t("panel.addProfile");
     pBtn.classList.toggle("in-profile", inProfile);
   }
 
@@ -89,9 +90,9 @@ export const Panel = (() => {
     if (!techIds.length) return "";
     const byTactic = new Map();
     for (const tid of techIds) {
-      const t = S.data.techniques[tid];
-      if (!t) continue;
-      const tactic = t.tactics[0] || "other";
+      const tech = S.data.techniques[tid];
+      if (!tech) continue;
+      const tactic = tech.tactics[0] || "other";
       if (!byTactic.has(tactic)) byTactic.set(tactic, []);
       byTactic.get(tactic).push(tid);
     }
@@ -125,9 +126,9 @@ export const Panel = (() => {
     const campaigns = S.idx.groupCampaigns.get(id) || [];
 
     return [
-      section("Campaigns", campaigns.length, chips(campaigns)),
-      section("Software used", g.software.length, chips(g.software)),
-      peers.length ? section("Closest peers by technique overlap", peers.length, `
+      section(t("panel.campaigns"), campaigns.length, chips(campaigns)),
+      section(t("panel.softwareUsed"), g.software.length, chips(g.software)),
+      peers.length ? section(t("panel.peers"), peers.length, `
         <ul class="overlap-list">${peers.map((p) => `
           <li class="overlap-item" data-nav="${p.gid}">
             <span class="o-name">${esc(S.data.groups[p.gid].name)}</span>
@@ -135,7 +136,7 @@ export const Panel = (() => {
             <span class="o-stat">${p.shared} · ${(p.jaccard * 100).toFixed(0)}%</span>
           </li>`).join("")}
         </ul>`) : "",
-      section("Techniques", g.techniques.length, techBlocks(g.techniques)),
+      section(t("panel.techniques"), g.techniques.length, techBlocks(g.techniques)),
     ].join("");
   }
 
@@ -144,13 +145,13 @@ export const Panel = (() => {
     const campaigns = Object.entries(S.data.campaigns)
       .filter(([, c]) => c.software.includes(id)).map(([cid]) => cid);
     return [
-      section("Used by groups", groups.length, chips(groups)),
-      section("Deployed in campaigns", campaigns.length, chips(campaigns)),
-      section("Techniques", s.techniques.length, techBlocks(s.techniques)),
+      section(t("panel.usedByGroups"), groups.length, chips(groups)),
+      section(t("panel.deployedIn"), campaigns.length, chips(campaigns)),
+      section(t("panel.techniques"), s.techniques.length, techBlocks(s.techniques)),
     ].join("");
   }
 
-  function techniqueSections(id, t) {
+  function techniqueSections(id, tech) {
     const groups = S.idx.techGroups.get(id) || [];
     const software = S.idx.techSoftware.get(id) || [];
     const campaigns = S.idx.techCampaigns.get(id) || [];
@@ -159,41 +160,41 @@ export const Panel = (() => {
     const subs = S.idx.subsOf.get(id) || [];
 
     const det = S.data.detections[id];
-    const detSection = det ? section("Detection engineering", `${det.analytics.length} analytics`, `
+    const detSection = det ? section(t("panel.detEng"), t("panel.analytics", { n: det.analytics.length }), `
       <p class="desc" style="margin-top:0">${esc(det.detName)} <span class="tid">(${det.det})</span></p>
       <div class="chips">${[...new Set(det.analytics.flatMap((a) => a.logs.map(([ls]) => S.data.logsources[ls])))]
         .map((n) => `<span class="chip"><span class="tid">log</span>${esc(n)}</span>`).join("")}</div>
       <div class="panel-actions" style="margin-top:10px">
-        <button class="btn" id="act-detect">Design detection →</button>
+        <button class="btn" id="act-detect">${t("panel.designDetection")}</button>
       </div>`) : "";
 
     return [
       detSection,
-      `<div class="aliases"><b>Tactics:</b> ${t.tactics.map((x) => x.replace(/-/g, " ")).join(", ")}</div>`,
-      parent ? section("Parent technique", 1, chips([parent])) : "",
-      section("Sub-techniques", subs.length, chips(subs)),
-      section("Mitigations", mitigations.length, chips(mitigations, { shared: true })),
-      section("Groups using it", groups.length, chips(groups)),
-      section("Software implementing it", software.length, chips(software)),
-      section("Seen in campaigns", campaigns.length, chips(campaigns)),
+      `<div class="aliases"><b>${t("panel.tactics")}</b> ${tech.tactics.map((x) => x.replace(/-/g, " ")).join(", ")}</div>`,
+      parent ? section(t("panel.parent"), 1, chips([parent])) : "",
+      section(t("panel.subs"), subs.length, chips(subs)),
+      section(t("panel.mitigations"), mitigations.length, chips(mitigations, { shared: true })),
+      section(t("panel.groupsUsing"), groups.length, chips(groups)),
+      section(t("panel.softwareImpl"), software.length, chips(software)),
+      section(t("panel.seenIn"), campaigns.length, chips(campaigns)),
     ].join("");
   }
 
   function campaignSections(id, c) {
     return [
-      section("Attributed to", c.groups.length, chips(c.groups)),
-      section("Software deployed", c.software.length, chips(c.software)),
-      section("Techniques", c.techniques.length, techBlocks(c.techniques)),
+      section(t("panel.attributed"), c.groups.length, chips(c.groups)),
+      section(t("panel.softwareDeployed"), c.software.length, chips(c.software)),
+      section(t("panel.techniques"), c.techniques.length, techBlocks(c.techniques)),
     ].join("");
   }
 
   function mitigationSections(id, m) {
-    return section("Mitigates techniques", m.techniques.length, techBlocks(m.techniques));
+    return section(t("panel.mitigates"), m.techniques.length, techBlocks(m.techniques));
   }
 
   function tacticSections(id, tactic) {
     const techs = S.idx.techByTactic.get(tactic.shortname) || [];
-    return section("Techniques in this tactic", techs.length, chips(techs));
+    return section(t("panel.tacticTechs"), techs.length, chips(techs));
   }
 
   return { show, refreshActions };

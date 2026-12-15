@@ -4,6 +4,7 @@
  * Also serves SigmaHQ rule suggestions from the prebuilt sigma-index.json. */
 
 import { S, esc } from './app.js'
+import { t } from './i18n.js'
 
 export const Rules = (() => {
   const RULES_KEY = "attack-workbench-rules";
@@ -265,14 +266,14 @@ export const Rules = (() => {
     const el = document.getElementById("rules-summary");
     if (!el) return;
     if (!rules.length) {
-      el.innerHTML = `<span class="rules-empty">${note ? esc(note) : "no rules imported yet"}</span>`;
+      el.innerHTML = `<span class="rules-empty">${note ? esc(note) : t("rules.none")}</span>`;
       return;
     }
     const active = activeCount();
     const known = coveredTechniques().size;
-    el.innerHTML = `<b>${active}</b> active rule${active === 1 ? "" : "s"}` +
-      `${rules.length - active ? ` <span class="rules-off">(+${rules.length - active} disabled)</span>` : ""}` +
-      ` covering <b>${known}</b> technique${known === 1 ? "" : "s"}` +
+    el.innerHTML = t("rules.active", { n: active }) +
+      `${rules.length - active ? ` <span class="rules-off">${t("rules.disabled", { n: rules.length - active })}</span>` : ""}` +
+      " " + t("rules.covering", { n: known }) +
       (note ? `<div class="rules-note">${esc(note)}</div>` : "");
   }
 
@@ -286,9 +287,7 @@ export const Rules = (() => {
       input.value = "";
       if (!files.length) return;
       const { added, failed } = await importFiles(files);
-      renderRail(failed
-        ? `imported ${added} rule${added === 1 ? "" : "s"} — ${failed} file${failed === 1 ? "" : "s"} had no ATT&CK-mapped rules`
-        : `imported ${added} rule${added === 1 ? "" : "s"}`);
+      renderRail(t("rules.imported", { n: added }) + (failed ? ` — ${t("rules.failed", { n: failed })}` : ""));
     });
     document.getElementById("rules-clear").addEventListener("click", clearAll);
 

@@ -6,6 +6,16 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **Portuguese (Brasil) interface**, alongside English: menus, views, dialogs, tours, toasts and the Markdown detection plan. The language follows the browser and can be switched from the top bar or Help; ATT&CK content stays in English.
+- **Offline support** through a service worker: content-hashed app files are cache-first, the datasets and the page are network-first (the cache is only an offline fallback, so an online visit never gets an outdated ATT&CK release), each deploy gets its own cache, and an open tab offers to reload when a new version is published.
+- End-to-end tests for both languages, offline use and stale-cache protection.
+
+### Fixed
+
+- **Export Navigator layer** named the layer ", " and opened the profile's entities in the side panel as a side effect.
+
 ## [1.1.0] - 2026-12-15
 
 ### Added

@@ -6,9 +6,10 @@
 import {
   createElement, FilePlus, FolderOpen, Save, Sparkles, Upload, Layers, FileText, Braces,
   FileDown, Share2, Link, Link2, Download, CircleHelp, Compass, Keyboard, BookOpen, Info,
-  Github, Bug, ScrollText, ShieldCheck,
+  Github, Bug, ScrollText, ShieldCheck, Languages,
 } from 'lucide'
 import { S, esc, getEnt, switchView, profileChanged } from './app.js'
+import { t, lang, LANGS, setLang } from './i18n.js'
 import { version } from '../../package.json'
 
 export const Workspace = (() => {
@@ -40,20 +41,20 @@ export const Workspace = (() => {
 
   const DEMOS = {
     classic: {
-      title: "Nation-state espionage",
+      title: t("demo.classic.title"),
       icon: "◉",
       color: "#5eead4",
-      desc: "APT29 + Lazarus Group with Windows telemetry — the example the guided tours use.",
+      desc: t("demo.classic.desc"),
       profile: ["G0016", "G0032"],
       presets: ["Windows"],
       graph: ["G0016", "G0032"],
       view: "matrix",
     },
     agentic: {
-      title: "Agentic AI intrusion",
+      title: t("demo.agentic.title"),
       icon: "⌬",
       color: "#f472b6",
-      desc: "AI-orchestrated campaigns (C0062 GTG-1002 via Claude Code + MCP, C0064) and LLM-built or LLM-querying malware (LAMEHUG, BACKUPOSINT, MiniFast). Same techniques autonomous pentest agents automate.",
+      desc: t("demo.agentic.desc"),
       profile: ["C0062", "C0064", "S9035", "S9045", "S9052"],
       presets: ["Windows", "Linux", "Cloud", "Network"],
       graph: ["C0062", "C0064"],
@@ -120,7 +121,7 @@ export const Workspace = (() => {
   function save() {
     const stamp = new Date().toISOString().slice(0, 10);
     download(`attack-workspace-${stamp}.json`, JSON.stringify(collect(), null, 2));
-    toast("Workspace saved");
+    toast(t("ws.saved"));
   }
 
   async function openFile(file) {
@@ -129,9 +130,9 @@ export const Workspace = (() => {
       const ws = JSON.parse(await file.text());
       if (ws.format !== FORMAT) throw new Error("format");
       apply(ws);
-      toast(`Opened ${file.name}`);
+      toast(t("ws.opened", { name: file.name }));
     } catch {
-      toast("That file is not a workbench workspace");
+      toast(t("ws.notWorkspace"));
     }
   }
 
@@ -144,20 +145,20 @@ export const Workspace = (() => {
   }
 
   function reset() {
-    if (!isEmpty() && !confirm("Start a new workspace? This clears the threat profile, telemetry, imported rules, backlog and graph. Save first if you want to keep them.")) return;
+    if (!isEmpty() && !confirm(t("ws.confirmNew"))) return;
     apply({});
-    toast("New empty workspace");
+    toast(t("ws.new"));
   }
 
   function loadDemo(key) {
     const demo = DEMOS[key];
     if (!demo) return;
-    if (!isEmpty() && !confirm(`Load the "${demo.title}" demo? It replaces your current workspace — save first to keep it.`)) return;
+    if (!isEmpty() && !confirm(t("ws.confirmDemo", { title: demo.title }))) return;
     apply({ profile: demo.profile, graph: demo.graph });
     demo.presets.forEach((p) => window.Detect.applyPreset(p));
     switchView(demo.view);
     closeModal();
-    toast(`Demo loaded: ${demo.title}`);
+    toast(t("ws.demoLoaded", { title: demo.title }));
   }
 
   /* ---------- Share ---------- */
@@ -182,7 +183,7 @@ export const Workspace = (() => {
       const { done, value } = await reader.read();
       if (done) break;
       size += value.length;
-      if (size > cap) { reader.cancel(); throw new LinkError("expands to more data than a workspace can hold"); }
+      if (size > cap) { reader.cancel(); throw new LinkError(t("link.tooBig")); }
       chunks.push(value);
     }
     const out = new Uint8Array(size);
@@ -199,13 +200,13 @@ export const Workspace = (() => {
   }
 
   async function decode(token) {
-    if (token.length > LIMITS.tokenChars) throw new LinkError("is too long to be a workspace link");
+    if (token.length > LIMITS.tokenChars) throw new LinkError(t("link.tooLong"));
     const m = token.match(/^([01])\.([A-Za-z0-9_-]+)$/);
-    if (!m) throw new LinkError("is damaged");
+    if (!m) throw new LinkError(t("link.damaged"));
     let bytes = unb64url(m[2]);
     if (m[1] === "1") bytes = await pipe(bytes, new DecompressionStream("deflate-raw"), LIMITS.decodedBytes);
     const ws = JSON.parse(new TextDecoder().decode(bytes));
-    if (!ws || ws.format !== FORMAT) throw new LinkError("is not a workbench workspace");
+    if (!ws || ws.format !== FORMAT) throw new LinkError(t("link.foreign"));
     return ws;
   }
 
@@ -218,13 +219,13 @@ export const Workspace = (() => {
     if (url.length > LIMITS.linkChars && rules.length) {
       ws.rules = [];
       url = base + await encode(ws);
-      note = " — rule inventory too large for a link, use File → Save workspace";
+      note = ` — ${t("share.noRules")}`;
     }
     if (url.length > LIMITS.linkChars) {
-      toast("Workspace too large for a link — use File → Save workspace instead");
+      toast(t("share.tooLarge"));
       return;
     }
-    await copy(url, `Workspace link copied${note}`);
+    await copy(url, t("share.copied") + note);
   }
 
   async function copy(text, msg) {
@@ -232,7 +233,7 @@ export const Workspace = (() => {
       await navigator.clipboard.writeText(text);
       toast(msg);
     } catch {
-      prompt("Copy this link:", text);
+      prompt(t("share.prompt"), text);
     }
   }
 
@@ -243,28 +244,28 @@ export const Workspace = (() => {
     try {
       ws = await decode(token);
     } catch (err) {
-      toast(`This shared link ${err instanceof LinkError ? err.message : "is damaged"}`);
+      toast(err instanceof LinkError ? err.message : t("link.damaged"));
       return;
     }
 
     const n = (v) => (Array.isArray(v) ? v.length : v && typeof v === "object" ? Object.keys(v).length : 0);
     const names = (Array.isArray(ws.profile) ? ws.profile : []).map((id) => getEnt(String(id))).filter(Boolean).map((e) => e.name);
     modal(`
-      <h2>Shared workspace</h2>
-      <p class="tour-modal-sub">Someone shared an analysis with you${ws.attackVersion ? ` (built on ATT&CK v${esc(ws.attackVersion)})` : ""}. Opening it <b>replaces</b> your current workspace. Nothing in it runs code — it only selects data.</p>
+      <h2>${t("shared.title")}</h2>
+      <p class="tour-modal-sub">${t("shared.sub", { built: ws.attackVersion ? t("shared.built", { v: esc(ws.attackVersion) }) : "" })}</p>
       <ul class="ws-facts">
-        <li><b>${n(ws.profile)}</b> profile entities${names.length ? `: ${esc(names.slice(0, 6).join(", "))}${names.length > 6 ? "…" : ""}` : ""}</li>
-        <li><b>${n(ws.telemetry)}</b> log sources</li>
-        <li><b>${n(ws.rules)}</b> detection rules</li>
-        <li><b>${n(ws.backlog)}</b> backlog decisions</li>
+        <li>${t("shared.profile", { n: n(ws.profile) })}${names.length ? `: ${esc(names.slice(0, 6).join(", "))}${names.length > 6 ? "…" : ""}` : ""}</li>
+        <li>${t("shared.logs", { n: n(ws.telemetry) })}</li>
+        <li>${t("shared.rules", { n: n(ws.rules) })}</li>
+        <li>${t("shared.backlog", { n: n(ws.backlog) })}</li>
       </ul>
       <div class="ws-actions">
-        ${isEmpty() ? "" : `<button class="btn subtle mini" data-act="save-mine">Save mine first ↓</button>`}
-        <button class="btn subtle mini" data-act="cancel">Keep mine</button>
-        <button class="btn mini" data-act="load">Open shared workspace</button>
+        ${isEmpty() ? "" : `<button class="btn subtle mini" data-act="save-mine">${t("shared.saveMine")}</button>`}
+        <button class="btn subtle mini" data-act="cancel">${t("shared.keep")}</button>
+        <button class="btn mini" data-act="load">${t("shared.open")}</button>
       </div>`, (act) => {
       if (act === "save-mine") { save(); return false; }
-      if (act === "load") { apply(ws); toast("Shared workspace opened"); }
+      if (act === "load") { apply(ws); toast(t("shared.opened")); }
     });
   }
 
@@ -272,8 +273,8 @@ export const Workspace = (() => {
 
   function openDemos() {
     modal(`
-      <h2>Demo scenarios</h2>
-      <p class="tour-modal-sub">Load a ready-made workspace to see every view populated. Your current data is replaced — use File → Save workspace first to keep it. More shared workspaces live in the repository's <a href="${REPO}/tree/main/scenarios" target="_blank" rel="noopener noreferrer">scenarios/</a> folder.</p>
+      <h2>${t("demos.title")}</h2>
+      <p class="tour-modal-sub">${t("demos.sub", { link: `<a href="${REPO}/tree/main/scenarios" target="_blank" rel="noopener noreferrer">scenarios/</a>` })}</p>
       <div class="tour-cards">
         ${Object.entries(DEMOS).map(([key, d]) => `
           <button class="tour-card" data-demo="${key}" style="--tc:${d.color}">
@@ -285,63 +286,63 @@ export const Workspace = (() => {
   }
 
   const SHORTCUTS = [
-    ["/", "Focus search"],
-    ["↑ ↓ Enter", "Pick a search result"],
-    ["Esc", "Close search, dialogs, menus and tours"],
-    ["?", "This shortcut list"],
-    ["Double-click node", "Expand its relationships (Explore)"],
-    ["Drag / scroll", "Move nodes · zoom the graph"],
-    ["← →", "Previous / next tour step"],
-    ["Ctrl/⌘ + S", "Save workspace"],
-    ["Ctrl/⌘ + O", "Open workspace"],
+    ["/", t("keys.search")],
+    ["↑ ↓ Enter", t("keys.pick")],
+    ["Esc", t("keys.esc")],
+    ["?", t("keys.help")],
+    [t("keys.dblclickKey"), t("keys.dblclick")],
+    [t("keys.dragKey"), t("keys.drag")],
+    ["← →", t("keys.tour")],
+    ["Ctrl/⌘ + S", t("menu.save")],
+    ["Ctrl/⌘ + O", t("menu.open")],
   ];
 
   function openShortcuts() {
     modal(`
-      <h2>Keyboard shortcuts</h2>
+      <h2>${t("keys.title")}</h2>
       <table class="ws-keys">
         ${SHORTCUTS.map(([k, v]) => `<tr><td><kbd>${esc(k)}</kbd></td><td>${esc(v)}</td></tr>`).join("")}
       </table>
-      <p class="tour-modal-sub ws-gap">Deep links: <code>#matrix</code>, <code>#detect</code>, <code>#defense</code>, any ATT&CK ID (<code>#G0016</code>, <code>#T1055.001</code>), <code>#detect=T1053.005</code>, <code>#tour=engineer</code>.</p>`);
+      <p class="tour-modal-sub ws-gap">${t("keys.deepLinks")} <code>#matrix</code>, <code>#detect</code>, <code>#defense</code>, any ATT&CK ID (<code>#G0016</code>, <code>#T1055.001</code>), <code>#detect=T1053.005</code>, <code>#tour=engineer</code>.</p>`);
   }
 
   const REFS = [
-    ["Data sources", [
-      ["MITRE ATT&CK", "https://attack.mitre.org/", "the knowledge base every view is built on"],
-      ["attack-stix-data", "https://github.com/mitre-attack/attack-stix-data", "official STIX 2.1 bundles this site is generated from"],
-      ["SigmaHQ", "https://github.com/SigmaHQ/sigma", "public detection rules behind the per-technique suggestions"],
+    [t("refs.data"), [
+      ["MITRE ATT&CK", "https://attack.mitre.org/", t("refs.attack")],
+      ["attack-stix-data", "https://github.com/mitre-attack/attack-stix-data", t("refs.stix")],
+      ["SigmaHQ", "https://github.com/SigmaHQ/sigma", t("refs.sigma")],
     ]],
-    ["Complementary frameworks & tools", [
-      ["ATT&CK Navigator", "https://github.com/mitre-attack/attack-navigator", "opens the layers exported from the Matrix"],
-      ["MITRE ATLAS", "https://atlas.mitre.org/", "adversary tactics against AI/ML systems — the counterpart to ATT&CK's AI techniques"],
-      ["MITRE D3FEND", "https://d3fend.mitre.org/", "defensive countermeasure ontology mapped to ATT&CK"],
-      ["Mappings Explorer", "https://center-for-threat-informed-defense.github.io/mappings-explorer/", "security controls & products mapped to ATT&CK"],
-      ["Attack Flow", "https://github.com/center-for-threat-informed-defense/attack-flow", "model multi-step attack sequences"],
-      ["DeTT&CT", "https://github.com/rabobank-cdc/DeTTECT", "data-source and detection coverage scoring"],
-      ["Atomic Red Team", "https://github.com/redcanaryco/atomic-red-team", "small tests to validate the detections you plan here"],
+    [t("refs.tools"), [
+      ["ATT&CK Navigator", "https://github.com/mitre-attack/attack-navigator", t("refs.navigator")],
+      ["MITRE ATLAS", "https://atlas.mitre.org/", t("refs.atlas")],
+      ["MITRE D3FEND", "https://d3fend.mitre.org/", t("refs.d3fend")],
+      ["Mappings Explorer", "https://center-for-threat-informed-defense.github.io/mappings-explorer/", t("refs.mappings")],
+      ["Attack Flow", "https://github.com/center-for-threat-informed-defense/attack-flow", t("refs.flow")],
+      ["DeTT&CT", "https://github.com/rabobank-cdc/DeTTECT", t("refs.dettect")],
+      ["Atomic Red Team", "https://github.com/redcanaryco/atomic-red-team", t("refs.atomic")],
     ]],
-    ["Autonomous offensive AI agents", [
-      ["ARTEMIS", "https://github.com/Stanford-Trinity/ARTEMIS", "Stanford/CMU multi-agent red team; placed 2nd against 10 human pentesters (arXiv 2512.09882)"],
-      ["PentestGPT", "https://github.com/GreyDGL/PentestGPT", "LLM-driven pentest agent (USENIX Security 2024)"],
-      ["PentAGI", "https://github.com/vxcontrol/pentagi", "self-hosted multi-agent pentest system with containerised tooling"],
-      ["Strix", "https://github.com/usestrix/strix", "autonomous agents that find and validate app/API vulnerabilities"],
-      ["CAI", "https://github.com/aliasrobotics/cai", "Cybersecurity AI framework for offensive & defensive agents"],
-      ["Shannon", "https://github.com/KeygraphHQ/shannon", "autonomous web-app pentester that proves exploits"],
-      ["HexStrike AI", "https://github.com/0x4m4/hexstrike-ai", "MCP server exposing 150+ offensive tools to LLM agents"],
-      ["XBOW", "https://xbow.com/", "commercial autonomous offensive platform"],
+    [t("refs.agents"), [
+      ["ARTEMIS", "https://github.com/Stanford-Trinity/ARTEMIS", t("refs.artemis")],
+      ["PentestGPT", "https://github.com/GreyDGL/PentestGPT", t("refs.pentestgpt")],
+      ["PentAGI", "https://github.com/vxcontrol/pentagi", t("refs.pentagi")],
+      ["Strix", "https://github.com/usestrix/strix", t("refs.strix")],
+      ["CAI", "https://github.com/aliasrobotics/cai", t("refs.cai")],
+      ["Shannon", "https://github.com/KeygraphHQ/shannon", t("refs.shannon")],
+      ["HexStrike AI", "https://github.com/0x4m4/hexstrike-ai", t("refs.hexstrike")],
+      ["XBOW", "https://xbow.com/", t("refs.xbow")],
     ]],
-    ["Agentic threats in the wild", [
-      ["C0062 — Anthropic AI-orchestrated Campaign", "https://attack.mitre.org/campaigns/C0062/", "GTG-1002 drove Claude Code + MCP tools through recon, exploitation and exfiltration"],
-      ["C0064 — AI-assisted breach of Mexico's government", "https://attack.mitre.org/campaigns/C0064/", "operators used Claude Code and GPT-4.1 across the kill chain"],
-      ["Anthropic threat report", "https://www.anthropic.com/news/disrupting-AI-espionage", "Disrupting the first reported AI-orchestrated cyber espionage campaign"],
-      ["Comparing AI agents to pentesters", "https://arxiv.org/abs/2512.09882", "the ARTEMIS field study (Dec 2025)"],
+    [t("refs.wild"), [
+      [t("refs.c0062.name"), "https://attack.mitre.org/campaigns/C0062/", t("refs.c0062")],
+      [t("refs.c0064.name"), "https://attack.mitre.org/campaigns/C0064/", t("refs.c0064")],
+      [t("refs.report.name"), "https://www.anthropic.com/news/disrupting-AI-espionage", t("refs.report")],
+      [t("refs.study.name"), "https://arxiv.org/abs/2512.09882", t("refs.study")],
     ]],
   ];
 
   function openReferences() {
     modal(`
-      <h2>References & related tools</h2>
-      <p class="tour-modal-sub">Autonomous agents now chain ATT&CK techniques at machine speed — load the <a href="#" data-act="agentic">Agentic AI intrusion</a> demo to see which of those techniques your telemetry and rules would catch.</p>
+      <h2>${t("menu.refs")}</h2>
+      <p class="tour-modal-sub">${t("refs.intro")}</p>
       ${REFS.map(([title, items]) => `
         <div class="section-title ws-gap">${esc(title)}</div>
         <ul class="ws-refs">
@@ -357,20 +358,20 @@ export const Workspace = (() => {
       <div class="ws-about">
         <div class="brand-mark ws-about-mark">◉</div>
         <h2>ATT&CK Analysis Workbench</h2>
-        <p class="ws-about-tag">threat-informed detection & defense planning</p>
-        <p class="ws-about-meta">Version ${esc(version)} · MIT License · ATT&CK Enterprise v${esc(S.data.attackVersion || "?")}${sigma ? ` · ${sigma.ruleCount.toLocaleString()} SigmaHQ rules (${esc(sigma.generated)})` : ""}</p>
-        <p class="tour-modal-sub">Turns the ATT&CK knowledge base into a threat profile, a detection backlog and a mitigation plan — entirely in your browser. Your workspace never leaves it unless you save or share it.</p>
+        <p class="ws-about-tag">${t("about.tag")}</p>
+        <p class="ws-about-meta">${t("about.meta", { v: esc(version), attack: esc(S.data.attackVersion || "?") })}${sigma ? ` · ${t("about.sigma", { n: sigma.ruleCount, date: esc(sigma.generated) })}` : ""}</p>
+        <p class="tour-modal-sub">${t("about.text")}</p>
         <div class="ws-actions ws-about-actions">
-          <a class="btn mini" href="${LINKS.repo}" ${ext}>★ Star on GitHub</a>
-          <a class="btn subtle mini" href="${LINKS.issues}" ${ext}>Report an issue</a>
+          <a class="btn mini" href="${LINKS.repo}" ${ext}>${t("about.star")}</a>
+          <a class="btn subtle mini" href="${LINKS.issues}" ${ext}>${t("menu.issue")}</a>
         </div>
         <div class="ws-about-links">
-          <a href="${LINKS.changelog}" ${ext}>Release notes</a>
-          <a href="${LINKS.security}" ${ext}>Security policy</a>
-          <a href="${LINKS.license}" ${ext}>License</a>
-          <a href="#" data-act="refs">References</a>
+          <a href="${LINKS.changelog}" ${ext}>${t("menu.releases")}</a>
+          <a href="${LINKS.security}" ${ext}>${t("menu.security")}</a>
+          <a href="${LINKS.license}" ${ext}>${t("about.license")}</a>
+          <a href="#" data-act="refs">${t("about.refs")}</a>
         </div>
-        <p class="ws-about-legal">ATT&CK data © The MITRE Corporation, used under the <a href="https://attack.mitre.org/resources/legal-and-branding/terms-of-use/" ${ext}>ATT&CK Terms of Use</a>. Not affiliated with or endorsed by MITRE. Icons by <a href="https://lucide.dev/" ${ext}>Lucide</a>.</p>
+        <p class="ws-about-legal">${t("about.legal", { tou: `<a href="https://attack.mitre.org/resources/legal-and-branding/terms-of-use/" ${ext}>${t("about.tou")}</a>`, lucide: `<a href="https://lucide.dev/" ${ext}>Lucide</a>` })}</p>
       </div>`,
     (act) => { if (act === "refs") { openReferences(); return false; } });
   }
@@ -383,7 +384,7 @@ export const Workspace = (() => {
     const el = document.createElement("div");
     el.className = "tour-modal-backdrop";
     el.id = "ws-modal";
-    el.innerHTML = `<div class="tour-modal ws-modal" role="dialog" aria-modal="true"><button class="tour-x tour-modal-x" aria-label="Close">×</button>${html}</div>`;
+    el.innerHTML = `<div class="tour-modal ws-modal" role="dialog" aria-modal="true"><button class="tour-x tour-modal-x" aria-label="${t("common.close")}">×</button>${html}</div>`;
     document.body.appendChild(el);
     el.addEventListener("click", (ev) => { if (ev.target === el) closeModal(); });
     el.querySelector(".tour-modal-x").addEventListener("click", closeModal);
@@ -420,36 +421,40 @@ export const Workspace = (() => {
 
   const sep = { sep: true };
   const MENUS = [
-    { id: "file", label: "File", icon: FileText, items: [
-      { label: "New workspace", icon: FilePlus, run: reset },
-      { label: "Open workspace…", icon: FolderOpen, run: pickFile, hint: "⌘O · .json" },
-      { label: "Save workspace", icon: Save, run: save, hint: "⌘S" },
+    { id: "file", label: t("menu.file"), icon: FileText, items: [
+      { label: t("menu.new"), icon: FilePlus, run: reset },
+      { label: t("menu.open") + "…", icon: FolderOpen, run: pickFile, hint: "⌘O · .json" },
+      { label: t("menu.save"), icon: Save, run: save, hint: "⌘S" },
       sep,
-      { label: "Load demo scenario…", icon: Sparkles, run: openDemos },
+      { label: t("menu.demo"), icon: Sparkles, run: openDemos },
       sep,
-      { label: "Import detection rules…", icon: Upload, run: () => document.getElementById("rules-file").click(), hint: "Sigma · CSV · JSON" },
-      { label: "Export Navigator layer", icon: Layers, run: () => document.getElementById("export-layer").click() },
-      { label: "Export detection plan", icon: FileDown, run: () => document.getElementById("dt-export-md").click(), hint: ".md" },
-      { label: "Export detection plan", icon: Braces, run: () => document.getElementById("dt-export-json").click(), hint: ".json" },
+      { label: t("menu.importRules"), icon: Upload, run: () => document.getElementById("rules-file").click(), hint: "Sigma · CSV · JSON" },
+      { label: t("menu.exportLayer"), icon: Layers, run: () => document.getElementById("export-layer").click() },
+      { label: t("menu.exportPlan"), icon: FileDown, run: () => document.getElementById("dt-export-md").click(), hint: ".md" },
+      { label: t("menu.exportPlan"), icon: Braces, run: () => document.getElementById("dt-export-json").click(), hint: ".json" },
     ] },
-    { id: "share", label: "Share", icon: Share2, items: [
-      { label: "Copy workspace link", icon: Link, run: shareLink, hint: "profile · telemetry · rules", disabled: isEmpty },
-      { label: "Copy link to this view", icon: Link2, run: () => copy(location.href, "Link to this view copied") },
+    { id: "share", label: t("menu.share"), icon: Share2, items: [
+      { label: t("menu.shareLink"), icon: Link, run: shareLink, hint: t("menu.shareLinkHint"), disabled: isEmpty },
+      { label: t("menu.viewLink"), icon: Link2, run: () => copy(location.href, t("share.viewCopied")) },
       sep,
-      { label: "Download workspace file", icon: Download, run: save, hint: ".json" },
+      { label: t("menu.download"), icon: Download, run: save, hint: ".json" },
     ] },
-    { id: "help", label: "Help", icon: CircleHelp, items: [
-      { label: "Guided tours…", icon: Compass, run: () => window.Tour.open() },
-      { label: "Demo scenarios…", icon: Sparkles, run: openDemos },
-      { label: "Keyboard shortcuts", icon: Keyboard, run: openShortcuts, hint: "?" },
-      { label: "References & related tools", icon: BookOpen, run: openReferences },
+    { id: "help", label: t("menu.help"), icon: CircleHelp, items: [
+      { label: t("menu.tours"), icon: Compass, run: () => window.Tour.open() },
+      { label: t("menu.demos"), icon: Sparkles, run: openDemos },
+      { label: t("keys.title"), icon: Keyboard, run: openShortcuts, hint: "?" },
+      { label: t("menu.refs"), icon: BookOpen, run: openReferences },
       sep,
-      { label: "Source on GitHub", icon: Github, href: LINKS.repo },
-      { label: "Report an issue", icon: Bug, href: LINKS.issues },
-      { label: "Release notes", icon: ScrollText, href: LINKS.changelog },
-      { label: "Security policy", icon: ShieldCheck, href: LINKS.security },
+      ...Object.entries(LANGS).map(([code, l]) => ({
+        label: l.label, icon: Languages, run: () => setLang(code), hint: code === lang ? "✓" : "",
+      })),
       sep,
-      { label: "About", icon: Info, run: openAbout },
+      { label: t("menu.source"), icon: Github, href: LINKS.repo },
+      { label: t("menu.issue"), icon: Bug, href: LINKS.issues },
+      { label: t("menu.releases"), icon: ScrollText, href: LINKS.changelog },
+      { label: t("menu.security"), icon: ShieldCheck, href: LINKS.security },
+      sep,
+      { label: t("menu.about"), icon: Info, run: openAbout },
     ] },
   ];
 
@@ -535,8 +540,20 @@ export const Workspace = (() => {
     });
   }
 
+  /* Top-bar language switch: shows the current language, cycles to the next. */
+  function setupLangToggle() {
+    const codes = Object.keys(LANGS);
+    const next = codes[(codes.indexOf(lang) + 1) % codes.length];
+    const btn = document.getElementById("lang-toggle");
+    btn.textContent = LANGS[lang].short;
+    btn.title = t("lang.switch", { current: LANGS[lang].label, next: LANGS[next].label });
+    btn.setAttribute("aria-label", btn.title);
+    btn.addEventListener("click", () => setLang(next));
+  }
+
   function init() {
     renderMenus();
+    setupLangToggle();
     setupKeys();
   }
 

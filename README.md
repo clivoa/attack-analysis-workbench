@@ -36,11 +36,21 @@ The top bar has a desktop-style menubar:
 
 - **File** — *New workspace* (clean slate), *Open workspace…* / *Save workspace* (`⌘/Ctrl+O`, `⌘/Ctrl+S`) as a single JSON file holding the threat profile, telemetry, imported rules, backlog decisions and graph; *Load demo scenario…*; plus every import/export (rules, Navigator layer, detection plan).
 - **Share** — *Copy workspace link* encodes the whole workspace into the URL (`#ws=…`, deflate-compressed, nothing is uploaded anywhere). Whoever opens the link sees a preview and chooses whether to replace their own workspace. Very large rule inventories are left out of the link — share the file instead. *Copy link to this view* copies the current deep link.
-- **Help** — guided tours, demo scenarios, keyboard shortcuts (`?`), *References & related tools* (complementary frameworks, autonomous offensive AI agents), source, issue reporting, release notes, security policy and *About* (version, dataset versions, license).
+- **Help** — guided tours, demo scenarios, keyboard shortcuts (`?`), *References & related tools* (complementary frameworks, autonomous offensive AI agents), language, source, issue reporting, release notes, security policy and *About* (version, dataset versions, license).
 
 <img src="docs/screenshots/file-menu.png" width="560" alt="The File menu: new, open and save workspace, demo scenarios, imports and exports" />
 
 Workspace files and links are validated on load: ids missing from the current ATT&CK release are dropped instead of breaking the app. Treat a link like a document you publish — it carries your profile, telemetry and rule names in the URL (see [SECURITY.md](SECURITY.md)).
+
+## Languages
+
+The interface is available in **English** and **Português (Brasil)**. The language follows your browser on the first visit; switch it with the **EN/PT** button in the top bar or under **Help**, and the choice is remembered. ATT&CK content — names, descriptions, analytics — stays in English, the language of the official dataset. Detection-plan Markdown exports use the interface language; JSON exports and Navigator layers stay in English for tooling.
+
+Adding a language: copy `src/i18n/en.js` to `src/i18n/<code>.js`, translate the values (keep the `{placeholders}` and the `one`/`other` plural forms), and register it in `LANGS` in `src/js/i18n.js`.
+
+## Works offline
+
+After the first visit the workbench keeps working without a network connection, through a service worker that caches the app and the datasets. It never serves you an outdated ATT&CK release while you are online: the datasets are fetched from the network first and the cache is only a fallback, while the content-hashed app files are served from the cache. Each deploy gets its own cache and the previous one is deleted; when a new version is published, an open tab offers a **Reload** instead of mixing old and new code.
 
 ## Demo scenarios
 
@@ -123,7 +133,7 @@ npx playwright install chromium   # once
 npm run e2e                       # builds the site and runs the Playwright flows against it
 ```
 
-The flows in `e2e/` cover the menus, the demo scenarios, save → open and share-link round trips, and the security properties of shared links (damaged/oversized links, deflate bombs, script payloads, cross-origin requests, framing). CI runs them on every push and pull request.
+The flows in `e2e/` cover the menus, the demo scenarios, save → open and share-link round trips, the security properties of shared links (damaged/oversized links, deflate bombs, script payloads, cross-origin requests, framing), both languages, and the service worker (offline use, no stale dataset online). CI runs them on every push and pull request.
 
 ## Project structure
 
@@ -131,7 +141,9 @@ The flows in `e2e/` cover the menus, the demo scenarios, save → open and share
 attack-analysis-workbench/
 ├── src/
 │   ├── index.html          # single page: topbar, tabs, the four views, side panel
-│   ├── main.js             # Vite entrypoint
+│   ├── main.js             # Vite entrypoint (frame check, app start, service worker registration)
+│   ├── sw.js               # service worker template (version and precache list filled in at build)
+│   ├── i18n/               # UI dictionaries: en.js (source), pt-BR.js
 │   ├── css/style.css       # all styling (dark + light themes)
 │   └── js/
 │       ├── app.js          # state (S), data load, indexes, search, threat profile, tabs, deep links
@@ -142,12 +154,14 @@ attack-analysis-workbench/
 │       ├── defense.js      # Defense Planner: mitigation ranking, blind spots
 │       ├── panel.js        # universal entity detail panel with cross-navigation
 │       ├── tour.js         # guided tours: engine + persona walkthrough definitions
-│       └── workspace.js    # File/Share/Help menus: save/open/share workspaces, demo scenarios, references
+│       ├── workspace.js    # File/Share/Help menus: save/open/share workspaces, demo scenarios, references
+│       ├── i18n.js         # t(), plurals, language detection and switching
+│       └── sw-client.js    # service worker registration and the update prompt
 ├── public/                 # data/ (attack-data.json, sigma-index.json), favicon, manifest, social preview
 ├── scenarios/              # shareable demo workspaces (.workspace.json + .url.txt)
 ├── e2e/                    # Playwright end-to-end flows
 ├── data/                   # source copies of the compact datasets
-├── vite.config.js          # GitHub Pages base path and build settings
+├── vite.config.js          # GitHub Pages base path, CSP and service worker build plugins
 └── scripts/
     ├── build_data.py       # regenerates attack-data.json from enterprise-attack.json
     └── build_sigma_index.py # regenerates sigma-index.json from the SigmaHQ repo

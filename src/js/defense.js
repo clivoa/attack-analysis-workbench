@@ -1,6 +1,7 @@
 /* Defense Planner — mitigations ranked by coverage of the threat profile's techniques. */
 
 import { S, esc, profileHeat } from './app.js'
+import { t } from './i18n.js'
 
 export const Defense = (() => {
 
@@ -30,40 +31,40 @@ export const Defense = (() => {
     const maxFreq = topTechs.length ? topTechs[0][1].count : 1;
 
     const banner = heat.isFallback
-      ? `<div class="def-banner">Showing the <b>global view across all ${heat.size} ATT&CK groups</b>. Build a threat profile (add groups, software or campaigns) to get a prioritization tailored to the actors you care about.</div>`
-      : `<div class="def-banner focus">Prioritization for your threat profile: <b>${heat.size} ${heat.size === 1 ? "entity" : "entities"}</b>, ${totalTechs} distinct techniques in scope.</div>`;
+      ? `<div class="def-banner">${t("defense.bannerGlobal", { n: heat.size })}</div>`
+      : `<div class="def-banner focus">${t("defense.bannerProfile", { n: heat.size, techs: totalTechs })}</div>`;
 
     el.innerHTML = `
       ${banner}
       <div class="def-grid">
         <div class="def-main">
-          <div class="section-title">Mitigations ranked by coverage <span class="count">${ranked.length}</span></div>
-          <p class="def-explain">Score = sum of usage frequency over the techniques each mitigation addresses. Higher = one control that blunts more of what these actors actually do.</p>
+          <div class="section-title">${t("defense.ranked")} <span class="count">${ranked.length}</span></div>
+          <p class="def-explain">${t("defense.rankedExplain")}</p>
           <ol class="mit-list">
             ${ranked.map((r, i) => mitigationRow(r, i, totalWeight)).join("")}
           </ol>
         </div>
 
         <div class="def-side">
-          <div class="section-title">Most-used techniques <span class="count">top ${topTechs.length}</span></div>
+          <div class="section-title">${t("defense.mostUsed")} <span class="count">${t("defense.top", { n: topTechs.length })}</span></div>
           <ul class="freq-list">
             ${topTechs.map(([tid, rec]) => {
-              const t = S.data.techniques[tid];
+              const tech = S.data.techniques[tid];
               return `<li class="freq-item" data-id="${tid}">
-                <span class="f-name"><span class="tid">${tid}</span>${esc(t.name)}</span>
+                <span class="f-name"><span class="tid">${tid}</span>${esc(tech.name)}</span>
                 <span class="overlap-bar"><div style="width:${(rec.count / maxFreq) * 100}%"></div></span>
                 <span class="f-count">${rec.count}</span>
               </li>`;
             }).join("")}
           </ul>
 
-          <div class="section-title">Blind spots <span class="count">${unmitigated.length}</span></div>
-          <p class="def-explain">Techniques in scope with <b>no mapped mitigation</b> in ATT&CK — detection &amp; response are your main options here.</p>
+          <div class="section-title">${t("defense.blind")} <span class="count">${unmitigated.length}</span></div>
+          <p class="def-explain">${t("defense.blindExplain")}</p>
           <div class="chips">
             ${unmitigated.slice(0, 30).map((tid) =>
               `<span class="chip clickable warn" data-id="${tid}"><span class="tid">${tid}</span>${esc(S.data.techniques[tid].name)}</span>`
             ).join("")}
-            ${unmitigated.length > 30 ? `<span class="chip">+${unmitigated.length - 30} more</span>` : ""}
+            ${unmitigated.length > 30 ? `<span class="chip">${t("common.more", { n: unmitigated.length - 30 })}</span>` : ""}
           </div>
         </div>
       </div>`;
@@ -79,7 +80,7 @@ export const Defense = (() => {
         ev.stopPropagation();
         const row = btn.closest(".mit-item");
         row.classList.toggle("open");
-        btn.textContent = row.classList.contains("open") ? "Hide techniques ▴" : "Show techniques ▾";
+        btn.textContent = row.classList.contains("open") ? t("defense.hideTechs") : t("defense.showTechs");
       }));
   }
 
@@ -93,11 +94,11 @@ export const Defense = (() => {
           <div class="mit-body">
             <div class="mit-head">
               <span class="mit-name" data-id="${r.mid}">${esc(r.m.name)} <span class="tid">${r.mid}</span></span>
-              <span class="mit-stat">${r.covered.length} techniques · ${pct.toFixed(1)}% weight</span>
+              <span class="mit-stat">${t("defense.mitStat", { n: r.covered.length, pct: pct.toFixed(1) })}</span>
             </div>
             <div class="mit-bar"><div style="width:${pct}%"></div></div>
             <div class="mit-desc">${esc(r.m.desc)}</div>
-            <button class="mit-toggle">Show techniques ▾</button>
+            <button class="mit-toggle">${t("defense.showTechs")}</button>
             <div class="mit-techs chips">
               ${coveredSorted.map((tid) =>
                 `<span class="chip clickable" data-id="${tid}"><span class="tid">${tid}</span>${esc(S.data.techniques[tid].name)}</span>`

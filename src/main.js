@@ -9,6 +9,8 @@ import { Panel } from './js/panel.js'
 import { Tour } from './js/tour.js'
 import { Rules } from './js/rules.js'
 import { Workspace } from './js/workspace.js'
+import { t } from './js/i18n.js'
+import { registerServiceWorker } from './js/sw-client.js'
 
 // Expose D3 and modules globally for compatibility
 window.d3 = d3
@@ -38,11 +40,12 @@ if (framed) {
   const warn = document.createElement('div')
   warn.className = 'framed-warning'
   warn.dataset.testid = 'framed-warning'
-  warn.append('The workbench cannot run inside another page, to protect you from clickjacking. ')
+  warn.append(`${t('framed')} `)
   warn.append(Object.assign(document.createElement('a'), {
-    href: location.href, target: '_blank', rel: 'noopener noreferrer', textContent: 'Open it in its own tab',
+    href: location.href, target: '_blank', rel: 'noopener noreferrer', textContent: t('framed.open'),
   }))
   document.body.replaceChildren(warn)
 } else {
   initApp()
+  registerServiceWorker()
 }
