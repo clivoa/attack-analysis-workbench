@@ -4,7 +4,14 @@ import { menu, open } from './helpers.js'
 test.describe('Portuguese browser', () => {
   test.use({ locale: 'pt-BR' })
 
-  test('the UI follows the browser language', async ({ page }) => {
+  test('English is the default even for a Portuguese browser', async ({ page }) => {
+    await open(page)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en')
+    await expect(menu(page, 'file')).toHaveText('File')
+  })
+
+  test('the Portuguese UI, once chosen', async ({ page }) => {
+    await page.addInitScript(() => { try { localStorage.setItem('aaw-lang', 'pt-BR') } catch {} })
     const errors = await open(page)
     await expect(page.locator('html')).toHaveAttribute('lang', 'pt-BR')
     await expect(page.locator('.tab[data-view="explore"]')).toHaveText('Explorar')
@@ -25,6 +32,7 @@ test.describe('Portuguese browser', () => {
   })
 
   test('switching language is remembered across visits', async ({ page }) => {
+    await page.addInitScript(() => { try { if (!localStorage.getItem('aaw-lang')) localStorage.setItem('aaw-lang', 'pt-BR') } catch {} })
     await open(page)
     await page.locator('#lang-toggle').click()
     await expect(page.locator('.tab[data-view="explore"]')).toHaveText('Explore')

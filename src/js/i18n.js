@@ -2,7 +2,7 @@
  * analytics) stays in English, the language of the official dataset.
  *
  * The language is fixed for the lifetime of a page: it is resolved once at
- * load (saved choice → browser language → English) and switching saves the
+ * load (saved choice, otherwise English — never guessed from the browser) and switching saves the
  * choice and reloads, which is cheap because all state lives in localStorage. */
 
 import en from '../i18n/en.js'
@@ -18,12 +18,7 @@ const LANG_KEY = "aaw-lang";
 function resolve() {
   let saved = null;
   try { saved = localStorage.getItem(LANG_KEY); } catch { /* storage blocked */ }
-  if (saved && LANGS[saved]) return saved;
-  for (const l of navigator.languages || [navigator.language || ""]) {
-    if (LANGS[l]) return l;
-    if (l.toLowerCase().startsWith("pt")) return "pt-BR";
-  }
-  return "en";
+  return saved && LANGS[saved] ? saved : "en";
 }
 
 export const lang = resolve();
