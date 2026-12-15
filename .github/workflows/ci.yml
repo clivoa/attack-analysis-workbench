@@ -9,7 +9,9 @@ permissions:
 
 jobs:
   e2e:
-    runs-on: ubuntu-latest
+    # Pinned: Playwright supports a fixed set of OS images, and ubuntu-latest moves
+    # to new releases before Playwright does (1.57 refused ubuntu 26.04).
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
 
