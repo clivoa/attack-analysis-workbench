@@ -5,7 +5,7 @@
 [![ATT&CK](https://img.shields.io/badge/ATT%26CK-v20.1-e11d48)](https://attack.mitre.org/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-**[Open the live workbench →](https://clivoa.github.io/attack-analysis-workbench/)** · or jump straight into the [agentic AI intrusion demo](scenarios/agentic-ai-intrusion.url.txt)
+**[Open the live workbench →](https://clivoa.github.io/attack-analysis-workbench/)** · or jump straight into the [agentic AI intrusion demo](https://clivoa.github.io/attack-analysis-workbench/#ws=1.lVZbb9s2FP4rhp7jJU0vwPSmKHZqzLKNyE02DEVBU0cyYYrUSMqOW_S_94gSJVlu6vWJ5OG5Xz7ym5dKlRPj-R4xhtDdmAjCj5rp8UGq3QYE3V5XO10QCt6VtwelmRSe_-aqkXhyFO_25o83yFIomTIOnv-vF97cfLhFUrW-wzX-8-bt-3p916zvb73PV54BDjkYdayknpmY7EGYucz8-KhzVH51SgRaKmaOQ_JRG8gHxJU8gIq3wPngIigKzigx7Ex9xKiSWqZmjNREHrRbR1Om4EA4Hz0zsx0FyZ4ICsnI-XPt7l9VOJvF41CKlGWl-j3T95CCSEBdLwuoRcnrZobCIclRaDRVuKK3av9LPc_R7KLmpzi-yBPKBGbCQGZz87o9xvSAsiZ6F9MtJCUHNbg70Tqs6f20cuvABFQkjqRkS4uLnsbRXcgZXl-_0lqdyDJNGYVxgI6Zods_KcA8WIyD0si66AP-v0BtACUuGLtelhiK3AVJwkQkBTNymBTcP0YXvUF7Avj4TkpzLn_SZRdVrcPVbHU-UXNJd_9D2mV5HDHDMtsV-rr2LsLyXpS_Q9wpL5c1XEa_NS4WJrBtVeUBKRNmEj_-Jw6D-RwJnInyxddHjW3VHlt8atgnf0_Cp0l7LfV_Jahjd78K1h_bW8pZt1d9NeFyMZ09fAk_BouHSUeezua906d48vhlvnyYLVotpDTbnrHHZbiereedP4jNNNUdRxQFq_YyZXnPVNztc8hR0AA1Ha2C-LGdMt3lpoHZhuU-mETLRXcOPtnYyddSga9ZJpjAVFbiwXPsh1yWyVoRxlseK4cnTYj25c4Q3O_KTdUnBrRPCqYtliE5f_vhvV8KljJI3FHa6XHyzGKGA11LOtGfIaSXG3d6hEJOXHSWsnqMwJCEWC8qh59W4ZTLw7wOoe_XiVopMw79J9SSNccW7kf-TAzdtpEXEt-mowvkJFdW_KuUudtv5ItjhBe6JSKrrCR2En1VCsPyipDRwm_dcC5WREbyjh9zehqMVIjD2mDiLOg0hUk6CW1Il6Sm_6wzCVP6KKi7ooiAvMQPRc-7hEA9Pc257SeroCjVnsHBKUiZILV04wQ1bF9DdW2vw646xYSDxu9Nl_Sz4OCkwlRyTjay7ZE691uisBewexxbLOQh5WQHjiXHnsUiuJzW3u0LmmJ3dKb7v40q7Y69VgFakww_QHWLtF2BLacY1T0tWlPFikF7JYrtuygpRW3tEDQlqa-SHJNos2Av-21A3QvV-J9nJda910mQMW0sllXsg_ggrwfXqjVAcjfWG3RO2lbvRm7UlggdxYxU50Uc-dNaIdamatQE9ji-HeBWj35Vt1FMiThja2QXNXGEQFJNf6MYX1-B6FU9M87U_CemajxOhPYdag9sdN-7gaDL3SnZpbehuuk4ZUqZyg_EPjnWsV_YMEryghMBZ5fdmDfhGhDmjGt2HzccqbOCf-8NIlGVYf_b9ytP4Y9L4ycc6QiWxfb8F__5-w8)
 
 ![Detection Designer with the agentic AI intrusion demo loaded](docs/screenshots/detection-designer.png)
 
@@ -79,14 +79,14 @@ Agents don't invent new techniques — they run the existing ones faster, wider 
 4. **Detection Designer** — the detection-engineering workbench (see below).
 5. **Defense Planner** — mitigations ranked by weighted coverage of your profile's techniques: which single control blunts the most of what these actors actually do. Also surfaces the profile's most-used techniques and its **blind spots** (techniques with no mapped mitigation).
 
-Deep links work: `#matrix`, `#detect`, `#defense`, any ATT&CK ID (`#G0016`, `#T1055.001`), or a detection card directly (`#detect=T1053.005`).
+Deep links work: `#matrix`, `#detect`, `#defense`, any ATT&CK ID (`#G0016`, `#T1055.001`), a detection card directly (`#detect=T1053.005`), a guided tour (`#tour=engineer`) or a shared workspace (`#ws=…`, from **Share → Copy workspace link**).
 
 ## Detection Designer (SOC / detection engineering / CTI)
 
 Answers *what should we detect* and *why*:
 
 - **Prioritized worklist** — every technique in scope (threat profile, or all groups) ranked by a transparent score: **threat** (usage by your profiled actors, 0–50) + **prevalence** (global group usage, log-scaled, 0–30) + **exposure** (+20 when ATT&CK maps no mitigation, i.e. detection is the only control).
-- **Telemetry profile** — tick the log sources your SOC actually ingests (266 sources from ATT&CK's analytics corpus, grouped by product, with presets for Windows/Linux/macOS/Cloud/Network). Each technique gets a **Full / Partial / Blind** visibility verdict computed against it, plus an overall visibility percentage.
+- **Telemetry profile** — tick the log sources your SOC actually ingests (271 sources from ATT&CK's analytics corpus, grouped by product, with presets for Windows/Linux/macOS/Cloud/Network). Each technique gets a **Full / Partial / Blind** visibility verdict computed against it, plus an overall visibility percentage.
 - **Detection cards** per technique — *Why detect this* (CTI context: profiled actors, global actor count, campaigns), *What to collect* (channel-level log sources, ✓/✗ against your telemetry), *Detection use-cases* (ATT&CK v18+ analytics: behavior description, platforms, required log sources, tuning knobs).
 - **Rule inventory & gap analysis** — import the detection rules you actually have deployed (see formats below). Every technique in the worklist gets a **✓ rule / no rule** verdict, the summary shows your **rule coverage %** and the count of **gaps ready to close** (no rule, but telemetry already available — the cheapest wins), and a dedicated filter isolates covered / uncovered / actionable-gap techniques. Coverage rolls up across the hierarchy: a rule tagged with a sub-technique counts toward its parent, and a parent-level rule covers its sub-techniques (marked *via TXXXX*).
 - **SigmaHQ rule suggestions** — each detection card lists the top public [SigmaHQ](https://github.com/SigmaHQ/sigma) rules for that technique (stable/critical first, linked to GitHub), from a bundled index of ~2,800 ATT&CK-tagged rules across ~390 techniques. Sub-techniques with no rules of their own fall back to the parent technique.
@@ -115,7 +115,7 @@ Scheduled Task Creation,T1053.005,disabled
 
 ## Running locally
 
-Install dependencies and run the Vite dev server:
+Requires Node.js 18 or newer (CI uses Node 24). Install dependencies and run the Vite dev server:
 
 ```bash
 git clone https://github.com/clivoa/attack-analysis-workbench.git
@@ -124,7 +124,7 @@ npm install
 npm run dev
 ```
 
-For a production preview, run `npm run build` followed by `npm run preview`.
+For a production preview, run `npm run build` followed by `npm run preview`. The service worker and the Content Security Policy are only added to production builds, so check offline behaviour there, not in the dev server.
 
 ## Tests
 
@@ -160,6 +160,8 @@ attack-analysis-workbench/
 ├── public/                 # data/ (attack-data.json, sigma-index.json), favicon, manifest, social preview
 ├── scenarios/              # shareable demo workspaces (.workspace.json + .url.txt)
 ├── e2e/                    # Playwright end-to-end flows
+├── docs/                   # screenshots/ for this README, examples/ with role-based usage guides
+├── .github/                # CI (e2e), GitHub Pages deploy, Dependabot
 ├── data/                   # source copies of the compact datasets
 ├── vite.config.js          # GitHub Pages base path, CSP and service worker build plugins
 └── scripts/
@@ -167,7 +169,7 @@ attack-analysis-workbench/
     └── build_sigma_index.py # regenerates sigma-index.json from the SigmaHQ repo
 ```
 
-All user state (threat profile, telemetry, rule inventory, detection backlog, theme, tour flag) lives in `localStorage` — nothing leaves the browser unless you save a workspace file or copy a share link.
+All user state (threat profile, telemetry, rule inventory, detection backlog, theme, language, tour flag) lives in `localStorage`, and the offline copy of the app and datasets in the service worker's Cache Storage — nothing leaves the browser unless you save a workspace file or copy a share link.
 
 ## Updating the data
 
