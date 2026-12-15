@@ -8,9 +8,14 @@ All notable changes to this project are documented here. The format follows
 
 ### Added
 
-- **Portuguese (Brasil) interface**, alongside English: menus, views, dialogs, tours, toasts and the Markdown detection plan. The language follows the browser and can be switched from the top bar or Help; ATT&CK content stays in English.
+- **Portuguese (Brasil) interface**, alongside English: menus, views, dialogs, tours, toasts and the Markdown detection plan. English is the default; Portuguese is used once chosen from the top bar or Help, and the choice is remembered. ATT&CK content stays in English.
 - **Offline support** through a service worker: content-hashed app files are cache-first, the datasets and the page are network-first (the cache is only an offline fallback, so an online visit never gets an outdated ATT&CK release), each deploy gets its own cache, and an open tab offers to reload when a new version is published.
 - End-to-end tests for both languages, offline use and stale-cache protection.
+- **ARTEX** in the references (README and Help → References): the open-source agentic pentest framework abused by state-aligned and criminal groups since August 2026, with Microsoft's November 2026 report, its AntiFox fork, and more frameworks in the same space (Cairn, Agent Zero, RedAmon, Decepticon, Nebula, NeuroSploit, Cyber-AutoAgent, hackingBuddyGPT, Incalmo).
+
+### Changed
+
+- Vite 5 → 8 (Rolldown), lucide 0.468 → 1.x, d3 7.9.2, terser 5.51, Playwright 1.66; GitHub Actions bumped by Dependabot. The e2e CI job is pinned to `ubuntu-24.04`.
 
 ### Fixed
 

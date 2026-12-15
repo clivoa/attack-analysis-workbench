@@ -322,6 +322,7 @@ export const Workspace = (() => {
       ["Atomic Red Team", "https://github.com/redcanaryco/atomic-red-team", t("refs.atomic")],
     ]],
     [t("refs.agents"), [
+      ["ARTEX", "https://github.com/BaaRai/ARTEX", t("refs.artex")],
       ["ARTEMIS", "https://github.com/Stanford-Trinity/ARTEMIS", t("refs.artemis")],
       ["PentestGPT", "https://github.com/GreyDGL/PentestGPT", t("refs.pentestgpt")],
       ["PentAGI", "https://github.com/vxcontrol/pentagi", t("refs.pentagi")],
@@ -329,12 +330,14 @@ export const Workspace = (() => {
       ["CAI", "https://github.com/aliasrobotics/cai", t("refs.cai")],
       ["Shannon", "https://github.com/KeygraphHQ/shannon", t("refs.shannon")],
       ["HexStrike AI", "https://github.com/0x4m4/hexstrike-ai", t("refs.hexstrike")],
+      ["Cairn", "https://github.com/oritera/Cairn", t("refs.cairn")],
       ["XBOW", "https://xbow.com/", t("refs.xbow")],
     ]],
     [t("refs.wild"), [
       [t("refs.c0062.name"), "https://attack.mitre.org/campaigns/C0062/", t("refs.c0062")],
       [t("refs.c0064.name"), "https://attack.mitre.org/campaigns/C0064/", t("refs.c0064")],
       [t("refs.report.name"), "https://www.anthropic.com/news/disrupting-AI-espionage", t("refs.report")],
+      [t("refs.artexReport.name"), "https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/", t("refs.artexReport")],
       [t("refs.study.name"), "https://arxiv.org/abs/2512.09882", t("refs.study")],
     ]],
   ];

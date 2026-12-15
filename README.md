@@ -67,9 +67,9 @@ The same workspaces live in [`scenarios/`](scenarios/) as files and share links 
 
 ## Agentic AI threats
 
-Autonomous offensive agents — research frameworks like ARTEMIS and PentestGPT, open-source platforms like PentAGI, Strix, CAI, Shannon and HexStrike AI, commercial ones like XBOW — chain reconnaissance, exploitation, credential access, lateral movement and exfiltration with little human input. ATT&CK now tracks this: real AI-orchestrated campaigns (C0062, C0064), AI-generated malware, and AI-specific techniques such as **T1588.007 Obtain Capabilities: Artificial Intelligence**, **T1682 Query Public AI Services**, **T1698/T1699 Indirect/Direct Prompt Injection**, **T1608.007 AI Result Poisoning** and **T1685.007 Impair Autonomous Defenses**.
+Autonomous offensive agents chain reconnaissance, exploitation, credential access, lateral movement and exfiltration with little human input. The most consequential so far is **[ARTEX](https://github.com/BaaRai/ARTEX)**, an open-source agentic penetration-testing framework that state-aligned and criminal groups have used in real intrusions since August 2026 — Microsoft's [November 2026 report](https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/) names Onyx Sleet, Pearl Sleet, Crystal Typhoon and Salt Typhoon among its users — along with renamed forks such as [AntiFox](https://github.com/AntiFox-AI/antifox). Around it sit dozens of similar frameworks — PentAGI, HexStrike AI, Strix, CAI, Shannon, Cairn, PentestGPT and more (see [Related projects](#related-projects--references)). ATT&CK now tracks the trend: real AI-orchestrated campaigns (C0062, C0064), AI-generated malware, and AI-specific techniques such as **T1588.007 Obtain Capabilities: Artificial Intelligence**, **T1682 Query Public AI Services**, **T1698/T1699 Indirect/Direct Prompt Injection**, **T1608.007 AI Result Poisoning** and **T1685.007 Impair Autonomous Defenses**.
 
-Agents don't invent new techniques — they run the existing ones faster, wider and noisier. Load the *Agentic AI intrusion* demo to see which of those techniques your telemetry and rules would catch; the worklist surfaces mostly discovery and collection techniques with no ATT&CK mitigation, where detection is the only control. For attacks *against* AI/ML systems themselves, see [MITRE ATLAS](https://atlas.mitre.org/).
+Agents don't invent new techniques — they run the existing ones faster, wider and noisier, so the workbench treats them like any other adversary in your threat profile. Load the *Agentic AI intrusion* demo to see which of those techniques your telemetry and rules would catch; the worklist surfaces mostly discovery and collection techniques with no ATT&CK mitigation, where detection is the only control. For attacks *against* AI/ML systems themselves, see [MITRE ATLAS](https://atlas.mitre.org/).
 
 ## The workflow
 
@@ -231,6 +231,7 @@ The site has no backend; a workspace link or file is the only input someone else
 
 | Agent | Notes |
 |---|---|
+| [ARTEX](https://github.com/BaaRai/ARTEX) | open-source agentic pentest framework abused in real intrusions by state-aligned and criminal groups since August 2026; forks include [AntiFox](https://github.com/AntiFox-AI/antifox) ([Microsoft report](https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/)) |
 | [ARTEMIS](https://github.com/Stanford-Trinity/ARTEMIS) | Stanford/CMU multi-agent red team; placed 2nd against 10 human pentesters on a live ~8,000-host network ([arXiv 2512.09882](https://arxiv.org/abs/2512.09882)) |
 | [PentestGPT](https://github.com/GreyDGL/PentestGPT) | LLM-driven pentest agent (USENIX Security 2024) |
 | [PentAGI](https://github.com/vxcontrol/pentagi) | self-hosted multi-agent pentest system with containerised tooling |
@@ -239,8 +240,11 @@ The site has no backend; a workspace link or file is the only input someone else
 | [Shannon](https://github.com/KeygraphHQ/shannon) | autonomous web-app pentester that proves exploits |
 | [HexStrike AI](https://github.com/0x4m4/hexstrike-ai) | MCP server exposing 150+ offensive tools to LLM agents |
 | [XBOW](https://xbow.com/) | commercial autonomous offensive platform |
+| [Cairn](https://github.com/oritera/Cairn) | engine that hands an intrusion to coding agents (Claude Code, Codex) running inside a Kali container |
 
-**Agentic threats in the wild** — [C0062](https://attack.mitre.org/campaigns/C0062/) · [C0064](https://attack.mitre.org/campaigns/C0064/) · [Anthropic: Disrupting the first reported AI-orchestrated cyber espionage campaign](https://www.anthropic.com/news/disrupting-AI-espionage)
+Others in the same space: [Agent Zero](https://github.com/agent0ai/agent-zero), [RedAmon](https://github.com/samugit83/redamon), [Decepticon](https://github.com/BitterSecurity/Decepticon), [Nebula](https://github.com/BerylliumSec/nebula), [NeuroSploit](https://github.com/JoasASantos/NeuroSploit), [Cyber-AutoAgent](https://github.com/westonbrown/Cyber-AutoAgent), and the research systems [hackingBuddyGPT](https://github.com/ipa-lab/hackingBuddyGPT) and [Incalmo](https://github.com/cylabcyberautonomy/Incalmo) (CMU).
+
+**Agentic threats in the wild** — [C0062](https://attack.mitre.org/campaigns/C0062/) · [C0064](https://attack.mitre.org/campaigns/C0064/) · [Anthropic: Disrupting the first reported AI-orchestrated cyber espionage campaign](https://www.anthropic.com/news/disrupting-AI-espionage) · [Microsoft: What defenders need to know about ARTEX](https://www.microsoft.com/en-us/security/blog/2026/11/25/what-defenders-need-to-know-artex-agentic-ai-framework-threat-actors-abuse/)
 
 ## License & attribution
 
