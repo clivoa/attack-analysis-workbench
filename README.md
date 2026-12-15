@@ -1,6 +1,15 @@
 # ATT&CK Analysis Workbench
 
-An interactive analysis workbench for [MITRE ATT&CK®](https://attack.mitre.org/) Enterprise. Explore the relationships between threat groups, software, techniques, tactics, campaigns and mitigations — then build a **threat profile** and turn it into actionable outputs: a technique heatmap, a prioritized detection-engineering worklist, and a mitigation investment ranking. Import your **deployed detection rules** to run a three-layer gap analysis (threat × telemetry × rules) and get **SigmaHQ rule suggestions** for the gaps. Fully static site: no backend, built with Vite for GitHub Pages.
+[![CI](https://github.com/clivoa/attack-analysis-workbench/actions/workflows/ci.yml/badge.svg)](https://github.com/clivoa/attack-analysis-workbench/actions/workflows/ci.yml)
+[![Pages](https://github.com/clivoa/attack-analysis-workbench/actions/workflows/deploy.yml/badge.svg)](https://github.com/clivoa/attack-analysis-workbench/actions/workflows/deploy.yml)
+[![ATT&CK](https://img.shields.io/badge/ATT%26CK-v20.1-e11d48)](https://attack.mitre.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+**[Open the live workbench →](https://clivoa.github.io/attack-analysis-workbench/)** · or jump straight into the [agentic AI intrusion demo](scenarios/agentic-ai-intrusion.url.txt)
+
+![Detection Designer with the agentic AI intrusion demo loaded](docs/screenshots/detection-designer.png)
+
+An interactive analysis workbench for [MITRE ATT&CK®](https://attack.mitre.org/) Enterprise. Explore the relationships between threat groups, software, techniques, tactics, campaigns and mitigations — then build a **threat profile** and turn it into actionable outputs: a technique heatmap, a prioritized detection-engineering worklist, and a mitigation investment ranking. Import your **deployed detection rules** to run a three-layer gap analysis (threat × telemetry × rules) and get **SigmaHQ rule suggestions** for the gaps. Save, reopen and **share whole workspaces** as a file or a link, and load **demo scenarios** — including an **agentic AI intrusion** built from the AI-orchestrated campaigns now tracked in ATT&CK. Fully static site: no backend, built with Vite for GitHub Pages.
 
 > Not related to MITRE's own [ATT&CK Workbench](https://github.com/mitre-attack/attack-workbench-frontend) (a tool for editing ATT&CK datasets). This project consumes the official dataset for SOC / detection engineering / CTI analysis.
 
@@ -12,7 +21,7 @@ An interactive analysis workbench for [MITRE ATT&CK®](https://attack.mitre.org/
 
 ## Take a tour
 
-First visit opens a tour launcher (also available anytime via the **✦ Tour** button). Four interactive, role-based walkthroughs stage a live example (APT29 + Lazarus Group) inside the app, spotlight each control, and offer to restore your own data at the end:
+First visit opens a tour launcher (also available anytime via **Help → Guided tours**). Four interactive, role-based walkthroughs stage a live example (APT29 + Lazarus Group) inside the app, spotlight each control, and offer to restore your own data at the end:
 
 - **Platform overview** (~2 min) — views, search, threat profile, detail panel.
 - **CTI Analyst** (~4 min) — actor dossiers, ecosystem graph, combined footprint, Navigator export.
@@ -20,6 +29,37 @@ First visit opens a tour launcher (also available anytime via the **✦ Tour** b
 - **SOC Lead** (~3 min) — coverage KPIs, mitigation ROI, blind spots, exec reporting.
 
 Tours are deep-linkable too: `#tour=cti`, `#tour=engineer`, `#tour=soc` (optionally with a step, e.g. `#tour=engineer:6`).
+
+## File, Share & Help
+
+The top bar has a desktop-style menubar:
+
+- **File** — *New workspace* (clean slate), *Open workspace…* / *Save workspace* (`⌘/Ctrl+O`, `⌘/Ctrl+S`) as a single JSON file holding the threat profile, telemetry, imported rules, backlog decisions and graph; *Load demo scenario…*; plus every import/export (rules, Navigator layer, detection plan).
+- **Share** — *Copy workspace link* encodes the whole workspace into the URL (`#ws=…`, deflate-compressed, nothing is uploaded anywhere). Whoever opens the link sees a preview and chooses whether to replace their own workspace. Very large rule inventories are left out of the link — share the file instead. *Copy link to this view* copies the current deep link.
+- **Help** — guided tours, demo scenarios, keyboard shortcuts (`?`), *References & related tools* (complementary frameworks, autonomous offensive AI agents), source, issue reporting, release notes, security policy and *About* (version, dataset versions, license).
+
+<img src="docs/screenshots/file-menu.png" width="560" alt="The File menu: new, open and save workspace, demo scenarios, imports and exports" />
+
+Workspace files and links are validated on load: ids missing from the current ATT&CK release are dropped instead of breaking the app. Treat a link like a document you publish — it carries your profile, telemetry and rule names in the URL (see [SECURITY.md](SECURITY.md)).
+
+## Demo scenarios
+
+**File → Load demo scenario…** stages a complete workspace in one click:
+
+| Demo | Profile | Telemetry | Opens in |
+|---|---|---|---|
+| **Nation-state espionage** | APT29 + Lazarus Group (the tours' example) | Windows | Matrix |
+| **Agentic AI intrusion** | [C0062](https://attack.mitre.org/campaigns/C0062/) Anthropic AI-orchestrated Campaign (GTG-1002 driving Claude Code + MCP tools), [C0064](https://attack.mitre.org/campaigns/C0064/) AI-assisted breach of Mexico's government, and LLM-built or LLM-querying malware (LAMEHUG, BACKUPOSINT v9.0, MiniFast) | Windows, Linux, Cloud, Network | Detection Designer |
+
+The same workspaces live in [`scenarios/`](scenarios/) as files and share links — contributions welcome: save a workspace, add it there and open a pull request.
+
+![Matrix heatmap for the agentic AI intrusion profile](docs/screenshots/matrix.png)
+
+## Agentic AI threats
+
+Autonomous offensive agents — research frameworks like ARTEMIS and PentestGPT, open-source platforms like PentAGI, Strix, CAI, Shannon and HexStrike AI, commercial ones like XBOW — chain reconnaissance, exploitation, credential access, lateral movement and exfiltration with little human input. ATT&CK now tracks this: real AI-orchestrated campaigns (C0062, C0064), AI-generated malware, and AI-specific techniques such as **T1588.007 Obtain Capabilities: Artificial Intelligence**, **T1682 Query Public AI Services**, **T1698/T1699 Indirect/Direct Prompt Injection**, **T1608.007 AI Result Poisoning** and **T1685.007 Impair Autonomous Defenses**.
+
+Agents don't invent new techniques — they run the existing ones faster, wider and noisier. Load the *Agentic AI intrusion* demo to see which of those techniques your telemetry and rules would catch; the worklist surfaces mostly discovery and collection techniques with no ATT&CK mitigation, where detection is the only control. For attacks *against* AI/ML systems themselves, see [MITRE ATLAS](https://atlas.mitre.org/).
 
 ## The workflow
 
@@ -68,13 +108,22 @@ Scheduled Task Creation,T1053.005,disabled
 Install dependencies and run the Vite dev server:
 
 ```bash
-git clone https://github.com/<you>/attack-analysis-workbench.git
+git clone https://github.com/clivoa/attack-analysis-workbench.git
 cd attack-analysis-workbench
 npm install
 npm run dev
 ```
 
 For a production preview, run `npm run build` followed by `npm run preview`.
+
+## Tests
+
+```bash
+npx playwright install chromium   # once
+npm run e2e                       # builds the site and runs the Playwright flows against it
+```
+
+The flows in `e2e/` cover the menus, the demo scenarios, save → open and share-link round trips, and the security properties of shared links (damaged/oversized links, deflate bombs, script payloads, cross-origin requests, framing). CI runs them on every push and pull request.
 
 ## Project structure
 
@@ -92,8 +141,11 @@ attack-analysis-workbench/
 │       ├── rules.js        # rule inventory: Sigma/CSV/JSON import, coverage layer, SigmaHQ suggestions
 │       ├── defense.js      # Defense Planner: mitigation ranking, blind spots
 │       ├── panel.js        # universal entity detail panel with cross-navigation
-│       └── tour.js         # guided tours: engine + persona walkthrough definitions
-├── public/data/            # attack-data.json + sigma-index.json copied into the production build
+│       ├── tour.js         # guided tours: engine + persona walkthrough definitions
+│       └── workspace.js    # File/Share/Help menus: save/open/share workspaces, demo scenarios, references
+├── public/                 # data/ (attack-data.json, sigma-index.json), favicon, manifest, social preview
+├── scenarios/              # shareable demo workspaces (.workspace.json + .url.txt)
+├── e2e/                    # Playwright end-to-end flows
 ├── data/                   # source copies of the compact datasets
 ├── vite.config.js          # GitHub Pages base path and build settings
 └── scripts/
@@ -101,7 +153,7 @@ attack-analysis-workbench/
     └── build_sigma_index.py # regenerates sigma-index.json from the SigmaHQ repo
 ```
 
-All user state (threat profile, telemetry, rule inventory, detection backlog, theme, tour flag) lives in `localStorage` — nothing leaves the browser.
+All user state (threat profile, telemetry, rule inventory, detection backlog, theme, tour flag) lives in `localStorage` — nothing leaves the browser unless you save a workspace file or copy a share link.
 
 ## Updating the data
 
@@ -130,14 +182,50 @@ It parses every rule under `rules/`, keeps title, level, status and the `attack.
 
 GitHub Pages must use **GitHub Actions**, not "Deploy from a branch". The workflow in `.github/workflows/deploy.yml` builds the Vite app into `dist/` and deploys that artifact.
 
-In the repository settings, go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. After pushing to `main`, the site will be served at `https://<you>.github.io/attack-analysis-workbench/`.
+In the repository settings, go to **Settings → Pages → Build and deployment → Source** and select **GitHub Actions**. After pushing to `main`, the site will be served at `https://clivoa.github.io/attack-analysis-workbench/`. CI installs with `npm ci`, so keep `package-lock.json` committed.
+
+## Security
+
+The site has no backend; a workspace link or file is the only input someone else controls. It is size-limited, strictly validated, escaped on render and loaded only on consent, under a Content Security Policy that blocks requests to other origins. Details and reporting: [SECURITY.md](SECURITY.md).
 
 ## Stack
 
 - [D3.js v7](https://d3js.org/) (force simulation, zoom, drag)
 - Vite
 - Vanilla JS / CSS — no framework
+- [Lucide](https://lucide.dev/) icons · [Playwright](https://playwright.dev/) for end-to-end tests
+
+## Related projects & references
+
+**Data sources** — [MITRE ATT&CK](https://attack.mitre.org/) · [attack-stix-data](https://github.com/mitre-attack/attack-stix-data) · [SigmaHQ](https://github.com/SigmaHQ/sigma)
+
+**Complementary frameworks & tools**
+
+| Project | Use alongside the workbench |
+|---|---|
+| [ATT&CK Navigator](https://github.com/mitre-attack/attack-navigator) | open the layers exported from the Matrix |
+| [MITRE ATLAS](https://atlas.mitre.org/) | adversary tactics against AI/ML systems |
+| [MITRE D3FEND](https://d3fend.mitre.org/) | defensive countermeasures mapped to ATT&CK |
+| [Mappings Explorer](https://center-for-threat-informed-defense.github.io/mappings-explorer/) | security controls and products mapped to ATT&CK |
+| [Attack Flow](https://github.com/center-for-threat-informed-defense/attack-flow) | model multi-step attack sequences |
+| [DeTT&CT](https://github.com/rabobank-cdc/DeTTECT) | data-source and detection coverage scoring |
+| [Atomic Red Team](https://github.com/redcanaryco/atomic-red-team) | validate the detections you plan here |
+
+**Autonomous offensive AI agents** — the tooling behind the agentic threat model above
+
+| Agent | Notes |
+|---|---|
+| [ARTEMIS](https://github.com/Stanford-Trinity/ARTEMIS) | Stanford/CMU multi-agent red team; placed 2nd against 10 human pentesters on a live ~8,000-host network ([arXiv 2512.09882](https://arxiv.org/abs/2512.09882)) |
+| [PentestGPT](https://github.com/GreyDGL/PentestGPT) | LLM-driven pentest agent (USENIX Security 2024) |
+| [PentAGI](https://github.com/vxcontrol/pentagi) | self-hosted multi-agent pentest system with containerised tooling |
+| [Strix](https://github.com/usestrix/strix) | autonomous agents that find and validate app/API vulnerabilities |
+| [CAI](https://github.com/aliasrobotics/cai) | Cybersecurity AI framework for offensive and defensive agents |
+| [Shannon](https://github.com/KeygraphHQ/shannon) | autonomous web-app pentester that proves exploits |
+| [HexStrike AI](https://github.com/0x4m4/hexstrike-ai) | MCP server exposing 150+ offensive tools to LLM agents |
+| [XBOW](https://xbow.com/) | commercial autonomous offensive platform |
+
+**Agentic threats in the wild** — [C0062](https://attack.mitre.org/campaigns/C0062/) · [C0064](https://attack.mitre.org/campaigns/C0064/) · [Anthropic: Disrupting the first reported AI-orchestrated cyber espionage campaign](https://www.anthropic.com/news/disrupting-AI-espionage)
 
 ## License & attribution
 
-ATT&CK data © The MITRE Corporation, used under the [ATT&CK Terms of Use](https://attack.mitre.org/resources/legal-and-branding/terms-of-use/). This project is not affiliated with or endorsed by MITRE.
+Code under the [MIT License](LICENSE); release notes in the [CHANGELOG](CHANGELOG.md). ATT&CK data © The MITRE Corporation, used under the [ATT&CK Terms of Use](https://attack.mitre.org/resources/legal-and-branding/terms-of-use/). This project is not affiliated with or endorsed by MITRE.

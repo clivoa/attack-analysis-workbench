@@ -580,6 +580,15 @@ export const Detect = (() => {
     else S.dirty.detect = true;
   }
 
+  function getBacklog() { return { ...backlog }; }
+
+  function setBacklog(map) {
+    backlog = { ...map };
+    saveBacklog();
+    if (S.view === "detect") render();
+    else S.dirty.detect = true;
+  }
+
   function applyPreset(name) {
     const prefixes = PRESETS[name] || [];
     for (const n of S.data.logsources) {
@@ -620,5 +629,8 @@ export const Detect = (() => {
     });
   }
 
-  return { init, render, focus, getTelemetry, setTelemetry, applyPreset, clearFilter };
+  return {
+    init, render, focus, clearFilter,
+    getTelemetry, setTelemetry, getBacklog, setBacklog, applyPreset,
+  };
 })();

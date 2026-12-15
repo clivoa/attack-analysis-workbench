@@ -1,0 +1,48 @@
+{
+  "format": "attack-analysis-workbench/workspace",
+  "version": 1,
+  "attackVersion": "20.1",
+  "profile": [
+    "G0016",
+    "G0032"
+  ],
+  "telemetry": [
+    "WinEventLog:Sysmon",
+    "WinEventLog:Security",
+    "WinEventLog:System",
+    "WinEventLog:PowerShell",
+    "WinEventLog:Application",
+    "WinEventLog:Microsoft-Windows-Windows Firewall With Advanced Security/Firewall",
+    "WinEventLog:Microsoft-IIS-Configuration",
+    "WinEventLog:Microsoft-Windows-Windows Defender/Operational",
+    "WinEventLog:Microsoft-Windows-Windows Camera Frame Server/Operational",
+    "WinEventLog:WMI",
+    "WinEventLog:Microsoft-Windows-VSS",
+    "WinEventLog:Microsoft-Windows-CodeIntegrity/Operational",
+    "WinEventLog:iis",
+    "WinEventLog:TaskScheduler",
+    "WinEventLog:CodeIntegrity",
+    "WinEventLog:ADFS",
+    "wineventlog:dhcp",
+    "WinEventLog:Microsoft-Windows-SMBClient/Security",
+    "WinEventLog:Microsoft-Office-Alerts",
+    "WinEventLog:Microsoft-Windows-WLAN-AutoConfig",
+    "WinEventLog:Kerberos",
+    "WinEventLog:Microsoft-Office/OutlookAddinMonitor",
+    "WinEventLog:WinRM",
+    "WinEventLog:Microsoft-Windows-Kernel-Boot",
+    "WinEventLog:Windows Defender",
+    "WinEventLog:Microsoft-Windows-TCPIP",
+    "WinEventLog:AppLocker",
+    "WinEventLog:Microsoft-Windows-Security-Mitigations/KernelMode",
+    "WinEventLog:Microsoft-Windows-Backup",
+    "WinEventLog:Microsoft-Windows-COM/Operational",
+    "WinEventLog:Microsoft-Windows-Shell-Core"
+  ],
+  "backlog": {},
+  "rules": [],
+  "graph": [
+    "G0016",
+    "G0032"
+  ]
+}

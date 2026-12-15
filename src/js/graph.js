@@ -288,5 +288,7 @@ export const Graph = (() => {
     svg.attr("viewBox", [0, 0, width, height]);
   }
 
-  return { init, onShow, addEntity, expand, clear };
+  function nodeIds() { return nodes.map((n) => n.id); }
+
+  return { init, onShow, addEntity, expand, clear, nodeIds };
 })();

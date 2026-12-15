@@ -385,11 +385,17 @@ export const Tour = (() => {
               <span class="tour-card-min">~${t.minutes} min</span>
             </button>`).join("")}
         </div>
+        <p class="tour-modal-sub tour-modal-foot">Rather explore on your own? <a href="#" data-demos>Load a demo scenario</a> — including an agentic AI intrusion.</p>
       </div>`;
     document.body.appendChild(el);
 
     el.addEventListener("click", (ev) => { if (ev.target === el) closeLauncher(); });
     el.querySelector(".tour-modal-x").addEventListener("click", closeLauncher);
+    el.querySelector("[data-demos]").addEventListener("click", (ev) => {
+      ev.preventDefault();
+      closeLauncher();
+      window.Workspace.openDemos();
+    });
     el.querySelectorAll("[data-tour]").forEach((b) =>
       b.addEventListener("click", () => start(b.dataset.tour)));
   }
@@ -400,7 +406,6 @@ export const Tour = (() => {
   }
 
   function init() {
-    document.getElementById("tour-btn").addEventListener("click", openLauncher);
     window.addEventListener("resize", () => {
       if (active) position(active.tour.steps[active.idx]);
     });

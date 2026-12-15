@@ -204,6 +204,24 @@ export const Rules = (() => {
     changed();
   }
 
+  /* Whole-inventory access for workspace save/open/share. */
+  function getAll() { return rules.map((r) => ({ ...r, t: [...r.t] })); }
+
+  function setAll(list) {
+    rules = (Array.isArray(list) ? list : [])
+      .filter((r) => r && r.n && Array.isArray(r.t))
+      .map((r) => ({
+        n: String(r.n),
+        t: r.t.map(String).filter((t) => /^T\d{4}(\.\d{3})?$/.test(t)),
+        s: r.s == null ? null : String(r.s),
+        src: String(r.src || "workspace"),
+      }))
+      .filter((r) => r.t.length);
+    save();
+    rebuild();
+    changed();
+  }
+
   function changed() {
     renderRail();
     S.dirty.matrix = S.dirty.detect = true;
@@ -279,9 +297,10 @@ export const Rules = (() => {
   }
 
   return {
-    init, importFiles, clearAll,
+    init, importFiles, clearAll, getAll, setAll,
     activeCount, covered, coverageFor, coveredTechniques,
     suggest, sigmaUrl,
+    sigmaMeta: () => sigma && { ruleCount: sigma.ruleCount, generated: sigma.generated },
     count: () => rules.length,
   };
 })();

@@ -4,7 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ATT&CK Analysis Workbench</title>
-  <meta name="description" content="Interactive analysis workbench for MITRE ATT&CK: explore relationships between threat groups, software, techniques and campaigns, build threat profiles, and prioritize mitigations." />
+  <meta name="description" content="Interactive analysis workbench for MITRE ATT&CK: explore relationships between threat groups, software, techniques and campaigns, build threat profiles, and prioritize detections and mitigations." />
+  <meta name="theme-color" content="#0b0e14" />
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="canonical" href="https://clivoa.github.io/attack-analysis-workbench/" />
+
+  <!-- Link previews (Open Graph and X/Twitter): absolute URLs, crawlers do not resolve relative ones. -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ATT&CK Analysis Workbench" />
+  <meta property="og:title" content="ATT&CK Analysis Workbench" />
+  <meta property="og:description" content="Turn MITRE ATT&CK into a threat profile, a prioritized detection backlog and a mitigation plan — in your browser. Includes an agentic AI intrusion demo." />
+  <meta property="og:url" content="https://clivoa.github.io/attack-analysis-workbench/" />
+  <meta property="og:image" content="https://clivoa.github.io/attack-analysis-workbench/social-preview.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="ATT&CK Analysis Workbench" />
+  <meta name="twitter:description" content="Turn MITRE ATT&CK into a threat profile, a prioritized detection backlog and a mitigation plan — in your browser." />
+  <meta name="twitter:image" content="https://clivoa.github.io/attack-analysis-workbench/social-preview.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
@@ -23,6 +41,7 @@
         <h1>ATT&CK Analysis Workbench</h1>
         <p class="subtitle">MITRE ATT&CK<sup>®</sup> Enterprise <span id="attack-version"></span></p>
       </div>
+      <nav id="menubar" class="menubar" role="menubar" aria-label="Workspace menus"></nav>
     </div>
 
     <nav class="tabs" role="tablist">
@@ -33,7 +52,6 @@
     </nav>
 
     <div class="controls">
-      <button id="tour-btn" class="btn mini tour-btn" title="Guided walkthroughs by role">✦ Tour</button>
       <div class="search-wrap">
         <input id="search" type="search" placeholder="Search groups, software, techniques… ( / )" autocomplete="off" spellcheck="false" />
         <ul id="search-results" class="search-results" hidden></ul>
@@ -97,7 +115,7 @@
         <label class="check"><input type="checkbox" id="matrix-only-profile" /> Only techniques in profile</label>
         <label class="check"><input type="checkbox" id="matrix-show-subs" /> Show sub-techniques</label>
         <label class="check" title="Overlay your imported detection rules: green = covered, dashed red = used by the profile but no rule"><input type="checkbox" id="matrix-rules" /> Rule coverage</label>
-        <button id="export-layer" class="btn mini">Export Navigator layer ⭳</button>
+        <button id="export-layer" class="btn mini">Export Navigator layer ↓</button>
       </div>
       <div id="matrix" class="matrix"></div>
     </section>
@@ -127,8 +145,8 @@
           <option value="actionable">Gap + telemetry ready</option>
         </select>
         <span class="toolbar-sep"></span>
-        <button id="dt-export-md" class="btn mini">Export plan (Markdown) ⭳</button>
-        <button id="dt-export-json" class="btn mini">Export plan (JSON) ⭳</button>
+        <button id="dt-export-md" class="btn mini">Export plan (Markdown) ↓</button>
+        <button id="dt-export-json" class="btn mini">Export plan (JSON) ↓</button>
       </div>
       <div class="detect-layout">
         <aside class="telemetry-rail">
@@ -145,7 +163,7 @@
             <button id="rules-clear" class="btn subtle mini">Clear</button>
           </div>
           <p class="def-explain">Import the rules you actually have deployed — Sigma YAML, CSV, JSON or a Navigator layer. Techniques are matched via ATT&CK tags (T####.###).</p>
-          <button id="rules-import" class="btn mini rules-import-btn">⭱ Import rules…</button>
+          <button id="rules-import" class="btn mini rules-import-btn">↑ Import rules…</button>
           <input id="rules-file" type="file" multiple hidden accept=".yml,.yaml,.csv,.json,.txt" />
           <div id="rules-summary" class="rules-summary"></div>
         </aside>

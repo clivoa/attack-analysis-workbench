@@ -311,11 +311,15 @@ export async function initApp() {
   window.Detect.init();
   window.Defense.init();
   window.Tour.init();
+  window.Workspace.init();
 
   // Deep links: #matrix / #detect / #defense / #explore switch views;
-  // #G0016 / #T1055.001 opens the entity panel (and seeds the graph).
+  // #G0016 / #T1055.001 opens the entity panel (and seeds the graph);
+  // #ws=… is a shared workspace (File/Share menus).
   const hash = decodeURIComponent(location.hash.replace("#", ""));
-  if (["explore", "matrix", "detect", "defense"].includes(hash)) {
+  if (hash.startsWith("ws=")) {
+    window.Workspace.openShared(hash.slice(3));
+  } else if (["explore", "matrix", "detect", "defense"].includes(hash)) {
     switchView(hash);
   } else if (hash.startsWith("tour=")) {
     // e.g. #tour=cti / #tour=engineer / #tour=soc (optionally #tour=engineer:4)
