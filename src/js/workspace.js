@@ -6,7 +6,7 @@
 import {
   createElement, FilePlus, FolderOpen, Save, Sparkles, Upload, Layers, FileText, Braces,
   FileDown, Share2, Link, Link2, Download, CircleHelp, Compass, Keyboard, BookOpen, Info,
-  Github, Bug, ScrollText, ShieldCheck, Languages,
+  FolderGit2, Bug, ScrollText, ShieldCheck, Languages,
 } from 'lucide'
 import { S, esc, getEnt, switchView, profileChanged } from './app.js'
 import { t, lang, LANGS, setLang } from './i18n.js'
@@ -449,7 +449,7 @@ export const Workspace = (() => {
         label: l.label, icon: Languages, run: () => setLang(code), hint: code === lang ? "✓" : "",
       })),
       sep,
-      { label: t("menu.source"), icon: Github, href: LINKS.repo },
+      { label: t("menu.source"), icon: FolderGit2, href: LINKS.repo },
       { label: t("menu.issue"), icon: Bug, href: LINKS.issues },
       { label: t("menu.releases"), icon: ScrollText, href: LINKS.changelog },
       { label: t("menu.security"), icon: ShieldCheck, href: LINKS.security },
