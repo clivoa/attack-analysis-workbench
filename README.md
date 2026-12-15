@@ -44,7 +44,7 @@ Workspace files and links are validated on load: ids missing from the current AT
 
 ## Languages
 
-The interface is available in **English** and **Português (Brasil)**. The language follows your browser on the first visit; switch it with the **EN/PT** button in the top bar or under **Help**, and the choice is remembered. ATT&CK content — names, descriptions, analytics — stays in English, the language of the official dataset. Detection-plan Markdown exports use the interface language; JSON exports and Navigator layers stay in English for tooling.
+The interface is available in **English** and **Português (Brasil)**. The default is English; switch it with the **EN/PT** button in the top bar or under **Help**, and the choice is remembered. ATT&CK content — names, descriptions, analytics — stays in English, the language of the official dataset. Detection-plan Markdown exports use the interface language; JSON exports and Navigator layers stay in English for tooling.
 
 Adding a language: copy `src/i18n/en.js` to `src/i18n/<code>.js`, translate the values (keep the `{placeholders}` and the `one`/`other` plural forms), and register it in `LANGS` in `src/js/i18n.js`.
 
