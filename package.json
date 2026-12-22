@@ -31,7 +31,7 @@
   },
   "dependencies": {
     "d3": "^7.9.2",
-    "lucide": "^1.91.0"
+    "lucide": "^1.94.0"
   },
   "repository": {
     "type": "git",
